@@ -1,0 +1,17 @@
+services:
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-https://api-ascom.savkora.com/api}
+        NEXT_PUBLIC_PUBLIC_URL: ${NEXT_PUBLIC_PUBLIC_URL:-https://ascom.savkora.com}
+    image: ascom-web:local
+    ports:
+      - "3078:3078"
+    # TENANT_API_KEY (clé tenant envoyée à Django en X-API-Key) est lue à l'exécution par le serveur Next.
+    env_file:
+      - .env
+    environment:
+      - NODE_ENV=production
+      - VITE_PUBLIC_URL=https://ascom.savkora.com

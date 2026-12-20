@@ -1,0 +1,14 @@
+// Point d'entrée unique : import { Button, Modal, DataTable } from "@/components/materiel/ui";
+export { Button, buttonClasses, type ButtonProps, type ButtonVariant, type ButtonSize } from "./Button";
+export { Input, Textarea, Select, type InputProps, type TextareaProps, type SelectProps, type SelectOption } from "./Input";
+export { Field, type FieldProps } from "./Field";
+export { Modal, type ModalProps } from "./Modal";
+export { ConfirmDialog, type ConfirmDialogProps } from "./ConfirmDialog";
+export { Badge, type BadgeProps } from "./Badge";
+export { StatusBadge } from "./StatusBadge";
+export { Card, StatCard, type CardProps } from "./Card";
+export { DataTable, Pagination, type Column, type DataTableProps, type PaginationProps } from "./DataTable";
+export { EmptyState, ErrorState, type EmptyStateProps } from "./EmptyState";
+export { Spinner, Skeleton } from "./Spinner";
+export { PageHeader, type PageHeaderProps } from "./PageHeader";
+export { ToastProvider, useToast, type ToastInput, type ToastTone } from "./Toast";

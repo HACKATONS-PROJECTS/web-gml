@@ -1,0 +1,80 @@
+name: 🚀 Deploy Web (VPS)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ["main"]
+
+env:
+  COMPOSE_FILE: docker-compose.yml
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    # Si jamais VOS SECRETS sont dans un Environment (GitHub > Settings > Environments), décommentez et éditez :
+    # environment: production
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup SSH
+        uses: webfactory/ssh-agent@v0.8.0
+        with:
+          # Ce secret DOIT exister dans les 'repository secrets' ou 'environment secrets'.
+          ssh-private-key: ${{ secrets.SSH_PRIVATE_KEY }}
+
+      - name: Rsync code to VPS
+        run: |
+          ssh -o StrictHostKeyChecking=no "$VPS_USER@$VPS_HOST" "mkdir -p '$VPS_PATH'"
+          rsync -az --delete \
+            --exclude '.git' \
+            --exclude 'node_modules' \
+            --exclude '.next' \
+            --exclude 'out' \
+            --exclude '.env' \
+            ./ "$VPS_USER@$VPS_HOST:$VPS_PATH/"
+        env:
+          VPS_USER: ${{ secrets.VPS_USER }}
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_PATH: ${{ secrets.VPS_PATH }}
+
+      - name: Write .env on VPS
+        run: |
+          printf '%s' "$ENV_CONTENT" > .env
+          if [ ! -s .env ]; then
+            echo "::error::Le secret ENV_PRODUCTION est vide ou absent."
+            exit 1
+          fi
+          scp -o StrictHostKeyChecking=no .env \
+            "$VPS_USER@$VPS_HOST:$VPS_PATH/.env"
+          rm .env
+        env:
+          VPS_USER: ${{ secrets.VPS_USER }}
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_PATH: ${{ secrets.VPS_PATH }}
+          # ENV_CONTENT doit être ajouté dans les secrets du repository ou de l'environnement approprié.
+          ENV_CONTENT: ${{ secrets.ENV_PRODUCTION }}
+
+      - name: Build and start Web
+        run: |
+          ssh -o StrictHostKeyChecking=no "$VPS_USER@$VPS_HOST" "
+            set -e
+            cd '$VPS_PATH'
+            docker compose up -d --build
+          "
+        env:
+          VPS_USER: ${{ secrets.VPS_USER }}
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_PATH: ${{ secrets.VPS_PATH }}
+
+      - name: Report status
+        run: |
+          ssh -o StrictHostKeyChecking=no "$VPS_USER@$VPS_HOST" "
+            cd '$VPS_PATH'
+            docker compose ps
+          "
+        env:
+          VPS_USER: ${{ secrets.VPS_USER }}
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_PATH: ${{ secrets.VPS_PATH }}

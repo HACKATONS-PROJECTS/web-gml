@@ -1,0 +1,111 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 600" width="100%" height="100%" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <!-- Gradients de fond -->
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#010f1c" />
+      <stop offset="45%" stop-color="#011627" />
+      <stop offset="80%" stop-color="#02223b" />
+      <stop offset="100%" stop-color="#010f1c" />
+    </linearGradient>
+
+    <!-- Halos dorés d'ambiance -->
+    <radialGradient id="goldGlow1" cx="80%" cy="30%" r="55%">
+      <stop offset="0%" stop-color="#4ea0dc" stop-opacity="0.32" />
+      <stop offset="40%" stop-color="#2b66a6" stop-opacity="0.18" />
+      <stop offset="70%" stop-color="#1d4c82" stop-opacity="0.06" />
+      <stop offset="100%" stop-color="#000000" stop-opacity="0" />
+    </radialGradient>
+
+    <radialGradient id="goldGlow2" cx="15%" cy="85%" r="45%">
+      <stop offset="0%" stop-color="#2b66a6" stop-opacity="0.22" />
+      <stop offset="60%" stop-color="#173f69" stop-opacity="0.05" />
+      <stop offset="100%" stop-color="#000000" stop-opacity="0" />
+    </radialGradient>
+
+    <radialGradient id="goldGlow3" cx="50%" cy="10%" r="40%">
+      <stop offset="0%" stop-color="#d8eaf8" stop-opacity="0.15" />
+      <stop offset="50%" stop-color="#2b66a6" stop-opacity="0.08" />
+      <stop offset="100%" stop-color="#000000" stop-opacity="0" />
+    </radialGradient>
+
+    <!-- Grille de perspective & architecturale -->
+    <pattern id="meshGrid" width="60" height="60" patternUnits="userSpaceOnUse">
+      <path d="M 60 0 L 0 0 0 60" fill="none" stroke="#4ea0dc" stroke-width="0.75" stroke-opacity="0.07" />
+      <circle cx="60" cy="0" r="1.5" fill="#4ea0dc" fill-opacity="0.18" />
+    </pattern>
+
+    <!-- Gradient pour les lignes graphiques -->
+    <linearGradient id="lineGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#2b66a6" stop-opacity="0.1" />
+      <stop offset="50%" stop-color="#7fbbe8" stop-opacity="0.6" />
+      <stop offset="100%" stop-color="#2b66a6" stop-opacity="0.1" />
+    </linearGradient>
+
+    <linearGradient id="facetGrad1" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#4ea0dc" stop-opacity="0.12" />
+      <stop offset="100%" stop-color="#011627" stop-opacity="0.0" />
+    </linearGradient>
+
+    <linearGradient id="facetGrad2" x1="100%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#a9d2f0" stop-opacity="0.16" />
+      <stop offset="100%" stop-color="#011627" stop-opacity="0.0" />
+    </linearGradient>
+
+    <filter id="blurFilter" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="35" />
+    </filter>
+  </defs>
+
+  <!-- Fond principal -->
+  <rect width="1920" height="600" fill="url(#bgGrad)" />
+
+  <!-- Grille technologique et architecturale en arrière-plan -->
+  <rect width="1920" height="600" fill="url(#meshGrid)" />
+
+  <!-- Halos de lumière ambiante -->
+  <rect width="1920" height="600" fill="url(#goldGlow1)" />
+  <rect width="1920" height="600" fill="url(#goldGlow2)" />
+  <rect width="1920" height="600" fill="url(#goldGlow3)" />
+
+  <!-- Formes architecturales & géométriques modernes (facettes studio / immobilier) -->
+  <g opacity="0.85">
+    <!-- Structure facettée abstraite droite -->
+    <polygon points="1200,0 1480,240 1380,480 1150,280" fill="url(#facetGrad1)" />
+    <polygon points="1480,240 1820,120 1740,420 1380,480" fill="url(#facetGrad2)" />
+    <polygon points="1740,420 1920,380 1920,600 1380,600" fill="url(#facetGrad1)" />
+    <polygon points="1380,480 1380,600 1020,600 1150,280" fill="url(#facetGrad2)" />
+    
+    <!-- Lignes de tension géométriques élégantes -->
+    <polyline points="1050,-50 1200,0 1480,240 1380,480 1020,600" fill="none" stroke="url(#lineGrad)" stroke-width="1.5" />
+    <polyline points="1480,240 1820,120 1920,200" fill="none" stroke="#7fbbe8" stroke-width="1.2" stroke-opacity="0.35" />
+    <polyline points="1150,280 1380,480 1740,420" fill="none" stroke="#7fbbe8" stroke-width="1" stroke-opacity="0.25" stroke-dasharray="6,4" />
+    <polyline points="1200,0 1820,120" fill="none" stroke="#2b66a6" stroke-width="0.8" stroke-opacity="0.25" />
+    
+    <!-- Points d'intersection lumineux -->
+    <circle cx="1480" cy="240" r="5" fill="#cfe6f7" />
+    <circle cx="1480" cy="240" r="14" fill="#7fbbe8" fill-opacity="0.3" />
+    <circle cx="1380" cy="480" r="4" fill="#cfe6f7" />
+    <circle cx="1380" cy="480" r="10" fill="#7fbbe8" fill-opacity="0.25" />
+    <circle cx="1820" cy="120" r="4" fill="#cfe6f7" />
+    <circle cx="1150" cy="280" r="3.5" fill="#4ea0dc" />
+  </g>
+
+  <!-- Ondes courbes lumineuses traversantes (rappel audiovisuel et dynamisme) -->
+  <g opacity="0.45">
+    <path d="M -100,450 C 400,320 800,560 1300,360 C 1600,240 1850,280 2050,150" fill="none" stroke="url(#lineGrad)" stroke-width="2.5" />
+    <path d="M -100,520 C 450,420 850,590 1350,420 C 1650,310 1880,330 2050,220" fill="none" stroke="#2b66a6" stroke-width="1.2" stroke-opacity="0.3" stroke-dasharray="10,6" />
+  </g>
+
+  <!-- Bokeh / Particules lumineuses discrètes -->
+  <g opacity="0.6">
+    <circle cx="450" cy="160" r="3" fill="#4ea0dc" fill-opacity="0.4" />
+    <circle cx="720" cy="380" r="2" fill="#d8eaf8" fill-opacity="0.5" />
+    <circle cx="980" cy="140" r="2.5" fill="#4ea0dc" fill-opacity="0.3" />
+    <circle cx="1240" cy="90" r="3" fill="#d8eaf8" fill-opacity="0.45" />
+    <circle cx="1600" cy="390" r="4" fill="#4ea0dc" fill-opacity="0.35" />
+    <circle cx="1780" cy="460" r="2" fill="#d8eaf8" fill-opacity="0.4" />
+  </g>
+
+  <!-- Dégradé latéral pour assurer une lisibilité absolue des textes à gauche -->
+  <rect width="1100" height="600" fill="url(#bgGrad)" opacity="0.55" />
+</svg>
