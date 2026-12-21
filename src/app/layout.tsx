@@ -6,7 +6,7 @@ import BackgroundDecoration from "@/components/BackgroundDecoration";
 import Shell from "@/components/Shell";
 import Providers from "./providers";
 
-const montserrat = Montserrat({ variable: "--font-montserrat", subsets: ["latin"], weight: ["400", "500", "600", "700", "800"] });
+// const montserrat = Montserrat({ variable: "--font-montserrat", subsets: ["latin"], weight: ["400", "500", "600", "700", "800"] });
 
 export const metadata: Metadata = {
   title: "Intranet GML",
@@ -15,7 +15,8 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="fr" className={`${montserrat.variable} antialiased`}>
+    // <html lang="fr" className={`${montserrat.variable} antialiased`}>
+    <html lang="fr" className={` antialiased`}>
       <body>
         {/* Décor et Shell lisent l'adresse : sous Suspense, les pages à identifiant
             (/discussions/[id]) peuvent quand même avoir une coquille prérendue */}

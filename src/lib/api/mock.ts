@@ -1,7 +1,8 @@
 // Faux backend en mémoire pour les modules de contenu pas encore branchés (réinitialisé à chaque rechargement).
 import { documents, events, missions, news, suggestionStats } from "@/lib/data";
 import { ApiError } from "./client";
-import type { NewSuggestion, Status } from "./types";
+// import type { NewSuggestion, Status } from "./types";
+import type { Status } from "./types";
 
 const wait = (ms = 350) => new Promise<void>((r) => setTimeout(r, ms));
 const db = { missions: structuredClone(missions), stats: structuredClone(suggestionStats) };
@@ -21,11 +22,11 @@ export const mock = {
     return { ...m };
   },
   async suggestionStats() { await wait(); return structuredClone(db.stats); },
-  async createSuggestion(s: NewSuggestion) {
-    await wait();
-    if (!s.description.trim()) throw new ApiError("Décrivez votre suggestion avant de l’envoyer.", 422);
-    const bump = (label: string) => { const row = db.stats.find((r) => r.label === label); if (row) row.value += 1; };
-    bump("Reçues");
-    if (s.anonymous) bump("Anonymes");
-  },
+  // async createSuggestion(s: NewSuggestion) {
+  //   await wait();
+  //   if (!s.description.trim()) throw new ApiError("Décrivez votre suggestion avant de l’envoyer.", 422);
+  //   const bump = (label: string) => { const row = db.stats.find((r) => r.label === label); if (row) row.value += 1; };
+  //   bump("Reçues");
+  //   if (s.anonymous) bump("Anonymes");
+  // },
 };
