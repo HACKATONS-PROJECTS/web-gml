@@ -7,7 +7,7 @@ import DecoArches from "./DecoArches";
 const HIDDEN_ON = ["/login", "/carte-missions"];
 
 /**
- * Fond décoratif global : arches Dokoti en couleurs, ancrées en bas à gauche et (retournées) en haut à droite.
+ * Fond décoratif global : arches GML en couleurs, ancrées en bas à gauche et (retournées) en haut à droite.
  * Fixe derrière le contenu, sous les cartes blanches, sans intercepter les clics.
  */
 export default function BackgroundDecoration() {

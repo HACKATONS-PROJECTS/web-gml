@@ -108,7 +108,7 @@ export default function DirectoryView() {
               <Image src={PHOTOS.team.src} alt={PHOTOS.team.alt} fill sizes="(min-width: 1024px) 320px, (min-width: 640px) 256px, 100vw" className="object-cover object-[50%_30%]" />
             </div>
             <div className="flex flex-col justify-center gap-1 p-4 sm:p-5">
-              <p className="kicker">{t("directory.teamTitle", "L’équipe Dokoti")}</p>
+              <p className="kicker">{t("directory.teamTitle", "L’équipe GML")}</p>
               <p className="font-display text-lg font-semibold text-ink">
                 {staff.length ? t("directory.staffCount", { count: staff.length }) : t("directory.ourStaff")}, {deptCounts.length ? t("directory.unitsCount", { count: deptCounts.length }) : t("directory.severalUnits")}
               </p>

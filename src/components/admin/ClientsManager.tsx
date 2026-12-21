@@ -11,6 +11,7 @@ import { CLIENT_TYPES, type ClientInput, type ClientItem, type ClientType } from
 import { getErrorMessage } from "@/lib/api/client";
 import { can } from "@/lib/permissions";
 import { useClientDetail, useClients, useCreateClient, useDeleteClient, useMe, useUpdateClient } from "@/lib/queries";
+import { TablePager, usePaged } from "@/components/TablePager";
 
 const typeLabel = (v: string) => CLIENT_TYPES.find((t) => t.value === v)?.label;
 const typeFilters = () => [{ value: "", label: tr("admin.clients.tousTypes") }, ...CLIENT_TYPES];
@@ -36,6 +37,7 @@ export default function ClientsManager() {
       return [c.nom, c.email, c.telephone].some((v) => v?.toLowerCase().includes(s));
     });
   }, [q.data, search, type]);
+  const cliPaged = usePaged(filtered, `${search}|${type}`);
 
   return (
     <div className="card space-y-4 !p-4 sm:!p-5">
@@ -72,6 +74,7 @@ export default function ClientsManager() {
 
       <QueryBoundary query={q}>
         {() => (
+          <>
           <div className="overflow-x-auto rounded-xl border border-line">
             <table className="w-full text-left text-sm text-ink">
               <thead className="border-b border-line bg-paper/60 text-xs font-semibold uppercase tracking-wider text-soft">
@@ -91,7 +94,7 @@ export default function ClientsManager() {
                     </td>
                   </tr>
                 ) : (
-                  filtered.map((c) => (
+                  cliPaged.pageItems.map((c) => (
                     <tr key={c.id_client} className="transition-colors hover:bg-paper/40">
                       <td className="px-4 py-3.5">
                         <span className="flex items-center gap-2 font-semibold text-ink">
@@ -128,6 +131,8 @@ export default function ClientsManager() {
               </tbody>
             </table>
           </div>
+          <TablePager page={cliPaged.page} pages={cliPaged.pages} total={cliPaged.total} onChange={cliPaged.setPage} />
+          </>
         )}
       </QueryBoundary>
 

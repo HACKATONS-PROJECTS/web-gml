@@ -12,14 +12,13 @@ import { gedApi, type DocFilters, type DocUpload } from "@/lib/api/documents";
 import { tachesApi, type TacheFilters, type TacheInput } from "@/lib/api/taches";
 import { publicationsApi, type PublicationDetail, type PublicationFilters, type PublicationInput } from "@/lib/api/social";
 import { ApiError, getErrorMessage } from "@/lib/api/client";
-import type { AppNotification, Mission, Paginated, RoleInput, SiteItem, Status, UserCreateInput, UserEditInput, UsersQuery } from "@/lib/api/types";
+import type { AppNotification, Paginated, RoleInput, SiteItem, UserCreateInput, UserEditInput, UsersQuery } from "@/lib/api/types";
 
 // Clés centralisées : une seule source de vérité pour lire, invalider ou mettre à jour le cache.
 export const qk = {
   me: ["me"] as const,
   news: ["news"] as const,
   events: ["events"] as const,
-  documents: ["documents"] as const,
   missions: ["missions"] as const,
   observationsAll: ["observations"] as const,
   observations: (f: { mission?: string; projet?: string }) => ["observations", f] as const,
@@ -53,9 +52,9 @@ export const qk = {
   equipementCategories: ["equipements", "categories"] as const,
   equipementDetail: (id: string) => ["equipements", "detail", id] as const,
   equipementHistory: (id: string) => ["equipements", "history", id] as const,
-  reservations: (params?: { page?: number; statut?: string; equipement?: string; mission?: string; search?: string }) => ["reservations", params] as const,
+  reservations: () => ["reservations", "all"] as const,
   myReservations: ["reservations", "my"] as const,
-  maintenances: (params?: { page?: number; statut?: string; equipement?: string }) => ["maintenances", params] as const,
+  maintenances: () => ["maintenances", "all"] as const,
   transferts: (params?: { page?: number; statut?: string }) => ["transferts", params] as const,
   ged: ["ged"] as const,
   gedCategories: ["ged", "categories"] as const,
@@ -278,31 +277,18 @@ export function useDeleteRole() {
   return useMutation({ mutationFn: accountsApi.deleteRole, onSuccess: () => qc.invalidateQueries({ queryKey: qk.accounts }) });
 }
 
-// ── Contenus (pas encore branchés sur l'API) ──
+// ── Contenus de l'accueil (données réelles de l'API, toutes pages) ──
 export const useNews = () => useQ({ queryKey: qk.news, queryFn: contentApi.news });
 export const useEvents = () => useQ({ queryKey: qk.events, queryFn: contentApi.events });
-export const useDocuments = () => useQ({ queryKey: qk.documents, queryFn: contentApi.documents });
 export const useMissions = () => useQ({ queryKey: qk.missions, queryFn: contentApi.missions });
 
-/** Mise à jour optimiste : le repère change de couleur immédiatement, retour arrière si l'API refuse. */
-export function useSetMissionStatus() {
-  const qc = useQueryClient();
-  return useMutation({
-    mutationFn: (v: { id: number; status: Status }) => contentApi.setMissionStatus(v.id, v.status),
-    onMutate: async (v) => {
-      await qc.cancelQueries({ queryKey: qk.missions });
-      const previous = qc.getQueryData<Mission[]>(qk.missions);
-      qc.setQueryData<Mission[]>(qk.missions, (old) => old?.map((m) => (m.id === v.id ? { ...m, status: v.status } : m)));
-      return { previous };
-    },
-    onError: (_err, _v, ctx) => { if (ctx?.previous) qc.setQueryData(qk.missions, ctx.previous); },
-    onSettled: () => qc.invalidateQueries({ queryKey: qk.missions }),
-  });
-}
 
 // ── Actualités & notes de service (API /social/publications) ──
 export const usePublications = (f: PublicationFilters) =>
   useQ({ queryKey: qk.publicationList(f), queryFn: () => publicationsApi.list(f), placeholderData: keepPreviousData });
+/** Toutes les publications d'un filtre (pagination d'affichage côté interface). */
+export const useAllPublications = (f: PublicationFilters) =>
+  useQ({ queryKey: [...qk.publications, "all", f] as const, queryFn: () => publicationsApi.all(f), placeholderData: keepPreviousData });
 export const usePublication = (id: string) => useQ({ queryKey: qk.publication(id), queryFn: () => publicationsApi.detail(id) });
 export const usePublicationReaders = (id: string) => useQ({ queryKey: qk.publicationReaders(id), queryFn: () => publicationsApi.readers(id) });
 
@@ -622,14 +608,16 @@ export const useEquipementDetail = (id: string) =>
 export const useEquipementHistory = (id: string) =>
   useQ({ queryKey: qk.equipementHistory(id), queryFn: () => materielApi.history(id), enabled: !!id });
 
-export const useReservations = (params?: { page?: number; statut?: string; equipement?: string; mission?: string; search?: string }) =>
-  useQ({ queryKey: qk.reservations(params), queryFn: () => materielApi.reservations(params), staleTime: 15_000 });
+/** Toutes les réservations (filtrage et pagination d'affichage côté interface). */
+export const useReservations = () =>
+  useQ({ queryKey: qk.reservations(), queryFn: materielApi.allReservations, staleTime: 15_000 });
 
 export const useMyReservations = () =>
   useQ({ queryKey: qk.myReservations, queryFn: materielApi.myReservations, staleTime: 15_000 });
 
-export const useMaintenances = (params?: { page?: number; statut?: string; equipement?: string }) =>
-  useQ({ queryKey: qk.maintenances(params), queryFn: () => materielApi.maintenances(params), staleTime: 30_000 });
+/** Toutes les maintenances (filtrage et pagination d'affichage côté interface). */
+export const useMaintenances = () =>
+  useQ({ queryKey: qk.maintenances(), queryFn: materielApi.allMaintenances, staleTime: 30_000 });
 
 export const useTransferts = (params?: { page?: number; statut?: string }) =>
   useQ({ queryKey: qk.transferts(params), queryFn: () => materielApi.transferts(params), staleTime: 30_000 });

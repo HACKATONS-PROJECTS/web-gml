@@ -310,13 +310,13 @@ h1, h2, h3 { font-family: var(--font-display); letter-spacing: -0.01em; }
 
 @layer base { button, Button { cursor: pointer; } }
 
-/* Élément désigné par dokotIA (lien « ?dokotia=… ») : cadre or pulsé quelques secondes */
-.dokotia-highlight {
+/* Élément désigné par GML IA (lien « ?gmlia=… ») : cadre or pulsé quelques secondes */
+.gmlia-highlight {
   position: relative;
   z-index: 20;
   outline: 3px solid var(--color-accent);
   outline-offset: 3px;
-  animation: dokotia-pulse 1.4s var(--ease-out-expo) 3;
+  animation: gmlia-pulse 1.4s var(--ease-out-expo) 3;
 }
 
 @keyframes eq-toast-in {
@@ -333,7 +333,7 @@ h1, h2, h3 { font-family: var(--font-display); letter-spacing: -0.01em; }
 @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
 @keyframes sheet-up { from { transform: translateY(100%); } to { transform: none; } }
 @keyframes toast-bar { from { transform: scaleX(1); } to { transform: scaleX(0); } }
-@keyframes dokotia-pulse {
+@keyframes gmlia-pulse {
   0% { box-shadow: 0 0 0 0 rgba(43,102,166, 0.55); }
   70% { box-shadow: 0 0 0 14px rgba(43,102,166, 0); }
   100% { box-shadow: 0 0 0 0 rgba(43,102,166, 0); }

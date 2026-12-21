@@ -1,5 +1,5 @@
 // Module social (Publications) de l'API Django (/api/social/publications/…).
-import { api } from "./client";
+import { api, fetchAll } from "./client";
 import type { Paginated } from "./types";
 
 export type PublicationType =
@@ -137,6 +137,14 @@ export const publicationsApi = {
         },
       })
     ).data,
+  /** Toutes les publications correspondant aux filtres (le fil filtre « non lues » et compte sur l'ensemble, pas sur une page). */
+  all: (f: PublicationFilters) =>
+    fetchAll<PublicationItem>("/social/publications", {
+      statut: f.statut || "publiee",
+      type_publication: f.type || undefined,
+      priorite: f.priorite || undefined,
+      search: f.search || undefined,
+    }),
   detail: async (id: string) => (await api.get<PublicationDetail>(`/social/publications/${id}`)).data,
   create: async (input: PublicationInput) => (await api.post<{ id_publication: string }>("/social/publications", input)).data,
   update: async (id: string, input: Partial<PublicationInput>) =>

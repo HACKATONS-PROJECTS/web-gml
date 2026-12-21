@@ -1,5 +1,14 @@
-import { api } from "./client";
-import type { Paginated } from "./types";
+import { api, ApiError, fetchAll } from "./client";
+
+/** Toutes les pages ; un refus d'accès (403/404) donne une liste vide, toute autre erreur remonte. */
+async function listAll<T>(url: string): Promise<T[]> {
+  try {
+    return await fetchAll<T>(url);
+  } catch (e) {
+    if (e instanceof ApiError && (e.status === 403 || e.status === 404)) return [];
+    throw e;
+  }
+}
 
 export type SuggestionStatut = "nouvelle" | "en_etude" | "acceptee" | "refusee" | "realisee";
 
@@ -55,32 +64,11 @@ export interface SuggestionInput {
 }
 
 export const suggestionBoxApi = {
-  categories: async (): Promise<SuggestionCategory[]> => {
-    try {
-      const { data } = await api.get<Paginated<SuggestionCategory> | SuggestionCategory[]>("/suggestions/categories/");
-      return Array.isArray(data) ? data : data.results;
-    } catch {
-      return [];
-    }
-  },
+  categories: (): Promise<SuggestionCategory[]> => listAll<SuggestionCategory>("/suggestions/categories/"),
 
-  all: async (): Promise<SuggestionItem[]> => {
-    try {
-      const { data } = await api.get<Paginated<SuggestionItem> | SuggestionItem[]>("/suggestions/suggestions/");
-      return Array.isArray(data) ? data : data.results;
-    } catch {
-      return [];
-    }
-  },
+  all: (): Promise<SuggestionItem[]> => listAll<SuggestionItem>("/suggestions/suggestions/"),
 
-  mine: async (): Promise<SuggestionItem[]> => {
-    try {
-      const { data } = await api.get<Paginated<SuggestionItem> | SuggestionItem[]>("/suggestions/suggestions/my-suggestions/");
-      return Array.isArray(data) ? data : data.results;
-    } catch {
-      return [];
-    }
-  },
+  mine: (): Promise<SuggestionItem[]> => listAll<SuggestionItem>("/suggestions/suggestions/my-suggestions/"),
 
   detail: async (id: string): Promise<SuggestionDetail> => {
     const { data } = await api.get<SuggestionDetail>(`/suggestions/suggestions/${id}/`);

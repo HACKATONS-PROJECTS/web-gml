@@ -149,7 +149,7 @@ function Article({ p }: { p: PublicationDetail }) {
           )}
         </span>
         <div className="text-sm">
-          <p className="font-semibold text-ink">{p.auteur_nom ?? "Dokoti"}</p>
+          <p className="font-semibold text-ink">{p.auteur_nom ?? "GML"}</p>
           <p className="text-soft">
             {fmtDateTime(p.date_publication ?? p.date_creation)}
             {edited && <> · {tr("news.view.editedOn", { date: fmtDateTime(p.date_modification) })}</>}

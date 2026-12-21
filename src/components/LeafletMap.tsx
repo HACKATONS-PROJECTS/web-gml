@@ -5,7 +5,7 @@ import "leaflet/dist/leaflet.css";
 
 export type MapPoint = { id: string; lat: number; lng: number; color: string; label: string };
 
-// Douala par défaut (siège Dokoti) quand aucune mission n'est géolocalisée
+// Douala par défaut (siège GML) quand aucune mission n'est géolocalisée
 const DOUALA: [number, number] = [4.0511, 9.7679];
 
 export default function LeafletMap({

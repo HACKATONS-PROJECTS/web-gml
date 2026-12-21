@@ -272,7 +272,7 @@ export type PropositionInput = Pick<ApiPropositionContenu, "titre" | "descriptio
 async function listAll<T>(url: string, scope: GamifScope = "joueur"): Promise<T[]> {
   const out: T[] = [];
   const params: Record<string, string | number> = scope === "gestion" ? { scope } : {};
-  for (let page = 1; page <= 20; page++) {
+  for (let page = 1; page <= 500; page++) {
     const { data } = await api.get<Paginated<T> | T[]>(url, { params: { ...params, page } });
     if (Array.isArray(data)) return data;
     out.push(...data.results);

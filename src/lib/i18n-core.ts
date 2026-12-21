@@ -10,7 +10,7 @@ export const LOCALES: { code: Locale; label: string; flag: string }[] = [
 ];
 
 export const DEFAULT_LOCALE: Locale = "fr";
-export const STORAGE_KEY = "dokoti_lang";
+export const STORAGE_KEY = "gml_lang";
 
 export type TranslationDictionary = typeof fr;
 

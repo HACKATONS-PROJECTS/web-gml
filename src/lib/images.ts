@@ -19,7 +19,7 @@ export type SlotKey = keyof typeof SLOTS;
 
 export const IMAGES: Partial<Record<SlotKey, string>> = {
   // loginHero: "/images/connexion.jpg",
-  // homeHero: "/images/hero-drone.jpg", // déposer ici une photo de drone (voir bannière de remplacement bleue)
+  homeHero: "/images/hero-drone.jpg",
   // galleryA: "/images/galerie-1.jpg",
   // galleryB: "/images/galerie-2.jpg",
   // galleryC: "/images/galerie-3.jpg",
@@ -30,10 +30,10 @@ export const IMAGES: Partial<Record<SlotKey, string>> = {
   // banner: "/images/bandeau.jpg",
 };
 
-/** Vraies photos de l'entreprise (public/images), avec leur texte alternatif. */
+/** Photos de drones (public/images) et logo officiel, avec leur texte alternatif. */
 export const PHOTOS = {
-  team: { src: "/images/1.jpg", get alt() { return tr("labels.photos.team"); }, width: 1280, height: 830 },
-  brand: { src: "/images/2.jpg", get alt() { return tr("labels.photos.brand"); }, width: 1128, height: 191 },
-  studio: { src: "/images/3.jpg", get alt() { return tr("labels.photos.studio"); }, width: 715, height: 715 },
-  photographer: { src: "/images/4.jpg", get alt() { return tr("labels.photos.photographer"); }, width: 715, height: 894 },
+  team: { src: "/images/1.jpg", get alt() { return tr("labels.photos.team"); }, width: 678, height: 452 },
+  brand: { src: "/logo-gml.png", get alt() { return tr("labels.photos.brand"); }, width: 621, height: 270 },
+  studio: { src: "/images/3.jpg", get alt() { return tr("labels.photos.studio"); }, width: 447, height: 447 },
+  photographer: { src: "/images/4.jpg", get alt() { return tr("labels.photos.photographer"); }, width: 545, height: 366 },
 } as const;

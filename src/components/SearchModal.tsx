@@ -17,7 +17,11 @@ import {
   X,
 } from "lucide-react";
 import { NAV } from "@/lib/nav";
-import { documents, news, missions } from "@/lib/data";
+import { useQuery } from "@tanstack/react-query";
+import { accountsApi, contentApi } from "@/lib/api";
+import { gedApi } from "@/lib/api/documents";
+import { fullName, staffOnly } from "@/lib/directory";
+import { useDebounced } from "@/lib/useDebounced";
 import { useConversations } from "@/lib/useDiscussions";
 import { KIND_LABEL } from "@/lib/api/discussions";
 import { useTranslation } from "@/lib/i18n";
@@ -33,15 +37,6 @@ interface SearchItem {
   icon: typeof Search;
   tag?: string;
 }
-
-const COLLEAGUES = [
-  { name: "Orphée Noubissi", role: "Directeur Général · Direction", dept: "Direction", href: "/annuaire" },
-  { name: "Élodie Mamba", role: "Responsable Événementiel", dept: "Dokoti Events", href: "/annuaire" },
-  { name: "Armand Bissa", role: "Chef de Projets Audiovisuels", dept: "Dokoti Studio", href: "/annuaire" },
-  { name: "Pauline Ngassa", role: "Inspectrice Immobilière", dept: "Dokoti IMMO", href: "/annuaire" },
-  { name: "Arnaud Dongo", role: "Cadreur / Photographe senior", dept: "Dokoti Studio", href: "/annuaire" },
-  { name: "Christelle Nomo", role: "Chargée de mission clientèle", dept: "Dokoti Events", href: "/annuaire" },
-];
 
 export function SearchButton({ className = "" }: { className?: string }) {
   const [open, setOpen] = useState(false);
@@ -92,6 +87,18 @@ export default function SearchModal({
   const inputId = useId();
   const { conversations } = useConversations();
 
+  // Données réelles (aucune liste écrite en dur), chargées seulement quand la recherche est ouverte.
+  const debounced = useDebounced(query.trim());
+  const newsQ = useQuery({ queryKey: ["search", "news"], queryFn: contentApi.news, enabled: isOpen, staleTime: 60_000 });
+  const missionsQ = useQuery({ queryKey: ["search", "missions"], queryFn: contentApi.missions, enabled: isOpen, staleTime: 60_000 });
+  const peopleQ = useQuery({ queryKey: ["search", "people"], queryFn: accountsApi.allUsers, enabled: isOpen, staleTime: 5 * 60_000 });
+  const docsQ = useQuery({
+    queryKey: ["search", "docs", debounced],
+    queryFn: () => gedApi.list({ search: debounced }),
+    enabled: isOpen && debounced.length >= 2, // recherche côté serveur : tous les documents, pas seulement la 1re page
+    staleTime: 30_000,
+  });
+
   // Focus input automatically on open
   useEffect(() => {
     if (isOpen) {
@@ -129,7 +136,7 @@ export default function SearchModal({
     });
 
     // 2. Actualités
-    news.forEach((n) => {
+    (newsQ.data ?? []).forEach((n) => {
       list.push({
         id: `news-${n.id}`,
         title: n.title,
@@ -142,25 +149,25 @@ export default function SearchModal({
     });
 
     // 3. Documents
-    documents.forEach((d) => {
+    (docsQ.data?.results ?? []).forEach((d) => {
       list.push({
-        id: `doc-${d.id}`,
-        title: d.title,
+        id: `doc-${d.id_document}`,
+        title: d.titre,
         category: "Documents",
-        description: d.meta,
+        description: [d.departement_nom, d.auteur_nom].filter(Boolean).join(" · "),
         href: "/documents",
         icon: FileText,
-        tag: d.status,
+        tag: d.statut,
       });
     });
 
     // 4. Missions
-    missions.forEach((m) => {
+    (missionsQ.data ?? []).forEach((m) => {
       list.push({
         id: `mission-${m.id}`,
         title: m.title,
         category: "Missions",
-        description: `${m.info} · ${m.team}`,
+        description: [m.info, m.team].filter(Boolean).join(" · "),
         href: "/carte-missions",
         icon: MapPinned,
         tag: m.status === "en_cours" ? t("labels.missionStatus.en_cours") : m.status === "a_venir" ? t("labels.missionStatus.a_venir") : t("tasks.status.terminee"),
@@ -168,15 +175,15 @@ export default function SearchModal({
     });
 
     // 5. Collaborateurs
-    COLLEAGUES.forEach((c, idx) => {
+    staffOnly(peopleQ.data ?? []).forEach((u) => {
       list.push({
-        id: `person-${idx}`,
-        title: c.name,
+        id: `person-${u.id_utilisateur}`,
+        title: fullName(u),
         category: "Collaborateurs",
-        description: c.role,
-        href: c.href,
+        description: u.fonction,
+        href: "/annuaire",
         icon: Contact,
-        tag: c.dept,
+        tag: u.departements?.[0],
       });
     });
 
@@ -194,7 +201,7 @@ export default function SearchModal({
     });
 
     return list;
-  }, [conversations, t]);
+  }, [conversations, t, newsQ.data, missionsQ.data, peopleQ.data, docsQ.data]);
 
   const filteredItems = useMemo(() => {
     const q = query.trim().toLowerCase();

@@ -63,15 +63,6 @@ const STEPS: StepItem[] = [
   { id: 4, get label() { return tr("admin.createMission.consignes"); }, get description() { return tr("admin.createMission.briefingValidation"); } },
 ];
 
-const PRESET_ZONES = [
-  { name: "Douala - Akwa", lat: "4.0511", lng: "9.7085" },
-  { name: "Douala - Bonapriso", lat: "4.0180", lng: "9.6930" },
-  { name: "Yaoundé - Bastos", lat: "3.8820", lng: "11.5170" },
-  { name: "Yaoundé - Centre", lat: "3.8480", lng: "11.5021" },
-  { name: "Bafoussam", lat: "5.4778", lng: "10.4176" },
-  { name: "Kribi", lat: "2.9372", lng: "9.9100" },
-];
-
 const labelCls = "mb-1 block text-[13px] font-semibold text-ink";
 // const inputCls = "w-full rounded-lg border border-line  bg-paper px-3 py-2 text-sm text-ink placeholder:text-soft focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent";
 const inputCls = "field";
@@ -768,35 +759,20 @@ export default function CreateMissionModal({
                   </div>
                 </div>
 
-                {/* Presets rapides */}
-                <div className="flex flex-wrap items-center gap-1.5 pt-1">
-                  <span className="text-[11px] text-soft font-medium">{tr("admin.createMission.villesZones")}</span>
-                  {PRESET_ZONES.map((z) => (
-                    <button
-                      key={z.name}
-                      type="button"
-                      onClick={() => {
-                        setLatitude(z.lat);
-                        setLongitude(z.lng);
-                      }}
-                      className="rounded-full bg-sand hover:bg-line px-2.5 py-0.5 text-[11px] font-medium text-ink transition-colors"
-                    >
-                      {z.name}
-                    </button>
-                  ))}
-                  {hasValidGps && (
+                {hasValidGps && (
+                <div className="flex justify-end pt-1">
                     <button
                       type="button"
                       onClick={() => {
                         setLatitude("");
                         setLongitude("");
                       }}
-                      className="rounded-full px-2 py-0.5 text-[11px] text-urgent hover:underline ml-auto"
+                      className="rounded-full px-2 py-0.5 text-[11px] text-urgent hover:underline"
                     >
                       {tr("admin.createMission.effacer")}
                     </button>
-                  )}
                 </div>
+                )}
 
                 {showMap && (
                   <div className="pt-1">

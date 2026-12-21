@@ -55,7 +55,7 @@ export interface MissionDetail extends ApiMissionItem {
 
 async function allMissions() {
   const out: ApiMissionItem[] = [];
-  for (let page = 1; page <= 20; page++) {
+  for (let page = 1; page <= 500; page++) {
     const { data } = await api.get<Paginated<ApiMissionItem>>("/projects/missions", { params: { page } });
     out.push(...data.results);
     if (!data.next) break;
@@ -165,7 +165,7 @@ export interface ProjetInput {
 
 async function allProjectsList() {
   const out: ApiProjetItem[] = [];
-  for (let page = 1; page <= 20; page++) {
+  for (let page = 1; page <= 500; page++) {
     const { data } = await api.get<Paginated<ApiProjetItem>>("/projects/projets", { params: { page } });
     out.push(...data.results);
     if (!data.next) break;
@@ -275,7 +275,7 @@ export interface ClientInput {
 export const clientsApi = {
   all: async () => {
     const out: ClientItem[] = [];
-    for (let page = 1; page <= 20; page++) {
+    for (let page = 1; page <= 500; page++) {
       const { data } = await api.get<Paginated<ClientItem>>("/projects/clients", { params: { page } });
       out.push(...data.results);
       if (!data.next) break;
@@ -291,7 +291,7 @@ export const clientsApi = {
 export const observationsApi = {
   list: async (f: { mission?: string; projet?: string }) => {
     const out: ObservationClient[] = [];
-    for (let page = 1; page <= 10; page++) {
+    for (let page = 1; page <= 500; page++) {
       const { data } = await api.get<Paginated<ObservationClient>>("/projects/observations", { params: { ...f, page } });
       out.push(...data.results);
       if (!data.next) break;

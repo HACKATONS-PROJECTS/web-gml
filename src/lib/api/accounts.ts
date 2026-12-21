@@ -4,12 +4,12 @@ import type {
   ChangePasswordInput, Paginated, PermissionModule, Role, RoleInput, UserCreateInput, UserDetail, UserEditInput, UserListItem, UsersQuery,
 } from "./types";
 
-export const PAGE_SIZE = 20; // PAGE_SIZE de REST_FRAMEWORK côté Django (non modifiable par le client)
+export { PAGE_SIZE } from "./client";
 
 // L'API pagine aussi les rôles : on suit les pages jusqu'au bout (listes courtes).
 async function fetchAll<T>(url: string): Promise<T[]> {
   const out: T[] = [];
-  for (let page = 1; page <= 20; page++) {
+  for (let page = 1; page <= 500; page++) {
     const { data } = await api.get<Paginated<T>>(url, { params: { page } });
     out.push(...data.results);
     if (!data.next) break;

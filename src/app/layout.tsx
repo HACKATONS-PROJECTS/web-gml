@@ -1,22 +1,21 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-// import { Montserrat } from "next/font/google";
+import { Montserrat } from "next/font/google";
 import "./globals.css";
 import BackgroundDecoration from "@/components/BackgroundDecoration";
 import Shell from "@/components/Shell";
 import Providers from "./providers";
 
-// const montserrat = Montserrat({ variable: "--font-montserrat", subsets: ["latin"], weight: ["400", "500", "600", "700", "800"] });
+const montserrat = Montserrat({ variable: "--font-montserrat", subsets: ["latin"], weight: ["400", "500", "600", "700", "800"] });
 
 export const metadata: Metadata = {
-  title: "Intranet Dokoti",
+  title: "Intranet GML",
   description: "Mieux communiquer pour mieux performer",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    // <html lang="fr" className={`${montserrat.variable} antialiased`}>
-    <html lang="fr" className={` antialiased`}>
+    <html lang="fr" className={`${montserrat.variable} antialiased`}>
       <body>
         {/* Décor et Shell lisent l'adresse : sous Suspense, les pages à identifiant
             (/discussions/[id]) peuvent quand même avoir une coquille prérendue */}

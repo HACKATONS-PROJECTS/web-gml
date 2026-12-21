@@ -3,7 +3,7 @@ import { Fragment, type ReactNode } from "react";
 import Link from "next/link";
 
 /**
- * Affichage des réponses de dokotIA : un sous-ensemble volontairement réduit de Markdown
+ * Affichage des réponses de GML IA : un sous-ensemble volontairement réduit de Markdown
  * (paragraphes, titres, listes, gras, italique, code, liens).
  * Sûr par construction : tout est rendu comme texte React (aucun HTML interprété),
  * les adresses écrites en clair ne deviennent jamais des liens, et seuls les liens

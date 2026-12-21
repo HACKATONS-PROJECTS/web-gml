@@ -1,25 +1,24 @@
 "use client";
 import { tr } from "@/lib/i18n-core";
-import { useState, useRef } from "react";
+import { useMemo, useState, useRef } from "react";
 import {
-  Building2, Check, ChevronLeft, ChevronRight, Copy, Eye, EyeOff, Loader2,
+  Building2, Check, Copy, Eye, EyeOff, Loader2,
   MapPin, Pencil, Search, ShieldCheck, Upload, UserCheck, UserPlus, UserX, X
 } from "lucide-react";
 import Modal from "./Modal";
 import SearchableSelect from "./SearchableSelect";
 import QueryBoundary from "@/components/QueryBoundary";
 import TableActionsMenu from "@/components/TableActionsMenu";
-import { PAGE_SIZE } from "@/lib/api/accounts";
+import { TablePager, usePaged } from "@/components/TablePager";
 import { getErrorMessage } from "@/lib/api/client";
 import type { UserListItem, UserStatut } from "@/lib/api/types";
 import { fmtDate } from "@/lib/format";
 import { can } from "@/lib/permissions";
 import {
   useAssignRoles, useCreateUser, useDirectory, useMe, useRoles,
-  useSetUserActive, useUpdateUser, useUserDetail, useUsers,
+  useSetUserActive, useUpdateUser, useUserDetail,
   useSites, useDepartements, useAssignOrganization
 } from "@/lib/queries";
-import { useDebounced } from "@/lib/useDebounced";
 
 type Person = { prenom: string; nom: string; email: string };
 type ModalState =
@@ -43,7 +42,6 @@ const Err = ({ msg }: { msg: string }) => (msg ? <div role="alert" className="bo
 
 export default function UsersManager() {
   const { data: me } = useMe();
-  const [page, setPage] = useState(1);
   const [search, setSearch] = useState("");
   const [statut, setStatut] = useState<UserStatut | "">("");
   const [siteFilter, setSiteFilter] = useState<string>("");
@@ -54,7 +52,20 @@ export default function UsersManager() {
   const deptsQ = useDepartements();
   const [apiError, setApiError] = useState("");
 
-  const usersQ = useUsers({ page, search: useDebounced(search.trim()), statut });
+  // Tout le personnel est chargé (l'API pagine par 20) : recherche, filtres site/département et compteurs portent sur
+  // l'ensemble des comptes ; seule l'affichage du tableau est paginé.
+  const usersQ = useDirectory();
+  const filteredUsers = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return (usersQ.data ?? []).filter((u) => {
+      if (statut && u.statut !== statut) return false;
+      if (siteFilter && !u.sites?.some((x) => x.toLowerCase() === siteFilter.toLowerCase()) && !u.sites_ids?.includes(siteFilter)) return false;
+      if (deptFilter && !u.departements?.some((d) => d.toLowerCase() === deptFilter.toLowerCase()) && !u.departements_ids?.includes(deptFilter)) return false;
+      if (!q) return true;
+      return [u.nom, u.prenom, `${u.prenom} ${u.nom}`, u.email, u.numero_de_telephone, u.fonction].some((v) => v?.toLowerCase().includes(q));
+    });
+  }, [usersQ.data, search, statut, siteFilter, deptFilter]);
+  const usersPaged = usePaged(filteredUsers, `${search}|${statut}|${siteFilter}|${deptFilter}`);
   const createUser = useCreateUser();
   const updateUser = useUpdateUser();
   const assignRoles = useAssignRoles();
@@ -75,31 +86,30 @@ export default function UsersManager() {
         <div className="flex flex-wrap items-center gap-2.5">
           <div className="relative min-w-[200px] flex-1">
             <Search size={16} aria-hidden className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-soft" />
-            <input className="field pl-9" aria-label={tr("admin.users.rechercherUtilisateur")} placeholder={tr("admin.users.nomEMailTelephone")} value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} />
+            <input className="field pl-9" aria-label={tr("admin.users.rechercherUtilisateur")} placeholder={tr("admin.users.nomEMailTelephone")} value={search} onChange={(e) => { setSearch(e.target.value); }} />
           </div>
-          <select className="field sm:w-44" aria-label={tr("admin.users.filtrerStatut")} value={statut} onChange={(e) => { setStatut(e.target.value as UserStatut | ""); setPage(1); }}>
+          <select className="field sm:w-44" aria-label={tr("admin.users.filtrerStatut")} value={statut} onChange={(e) => { setStatut(e.target.value as UserStatut | ""); }}>
             <option value="">{tr("admin.users.tousStatuts")}</option>
             {(Object.keys(STATUT) as UserStatut[]).map((s) => <option key={s} value={s}>{STATUT[s].label}</option>)}
           </select>
 
-          <select className="field sm:w-44" aria-label={tr("admin.users.filtrerSite")} value={siteFilter} onChange={(e) => { setSiteFilter(e.target.value); setPage(1); }}>
+          <select className="field sm:w-44" aria-label={tr("admin.users.filtrerSite")} value={siteFilter} onChange={(e) => { setSiteFilter(e.target.value); }}>
             <option value="">{tr("admin.users.tousSites")}</option>
             {(sitesQ.data ?? []).map((s) => <option key={s.id_site} value={s.nom}>{s.nom}</option>)}
           </select>
 
-          <select className="field sm:w-44" aria-label={tr("admin.users.filtrerDepartement")} value={deptFilter} onChange={(e) => { setDeptFilter(e.target.value); setPage(1); }}>
+          <select className="field sm:w-44" aria-label={tr("admin.users.filtrerDepartement")} value={deptFilter} onChange={(e) => { setDeptFilter(e.target.value); }}>
             <option value="">{tr("admin.users.tousDepartements")}</option>
             {(deptsQ.data ?? []).map((d) => <option key={d.id_departement} value={d.nom}>{d.nom}</option>)}
           </select>
-          {can(me, "users.create") && <button data-dokotia="nouvel-utilisateur" className="btn" onClick={() => open({ type: "create" })}><UserPlus size={16} /> {tr("admin.users.nouvelUtilisateur")}</button>}
+          {can(me, "users.create") && <button data-gmlia="nouvel-utilisateur" className="btn" onClick={() => open({ type: "create" })}><UserPlus size={16} /> {tr("admin.users.nouvelUtilisateur")}</button>}
         </div>
 
-        <QueryBoundary query={usersQ} empty={search || statut ? undefined : tr("admin.users.aucunCompteMoment")}>
-          {(data) => {
-            const pages = Math.max(1, Math.ceil(data.count / PAGE_SIZE));
+        <QueryBoundary query={usersQ} empty={search || statut || siteFilter || deptFilter ? undefined : tr("admin.users.aucunCompteMoment")}>
+          {() => {
             return (
-              <div className={usersQ.isPlaceholderData ? "opacity-60 transition-opacity" : ""}>
-                <p aria-live="polite" className="mt-3 text-[13px] text-soft">{data.count} {tr("admin.users.compte")}{data.count > 1 ? "s" : ""}</p>
+              <div>
+                <p aria-live="polite" className="mt-3 text-[13px] text-soft">{filteredUsers.length} {tr("admin.users.compte")}{filteredUsers.length > 1 ? "s" : ""}</p>
                 <div className="mt-2 overflow-x-auto">
                   <table className="w-full min-w-[820px] text-left text-sm">
                     <thead>
@@ -114,12 +124,7 @@ export default function UsersManager() {
                       </tr>
                     </thead>
                     <tbody>
-                      {data.results
-                        .filter((u) => {
-                          if (siteFilter && !u.sites?.some((s) => s.toLowerCase() === siteFilter.toLowerCase()) && !u.sites_ids?.includes(siteFilter)) return false;
-                          if (deptFilter && !u.departements?.some((d) => d.toLowerCase() === deptFilter.toLowerCase()) && !u.departements_ids?.includes(deptFilter)) return false;
-                          return true;
-                        })
+                      {usersPaged.pageItems
                         .map((u) => {
                         const self = u.id_utilisateur === me?.id_utilisateur;
                         const name = `${u.prenom} ${u.nom}`;
@@ -207,17 +212,11 @@ export default function UsersManager() {
                           </tr>
                         );
                       })}
-                      {data.results.length === 0 && <tr><td colSpan={7} className="py-8 text-center text-soft">{tr("admin.users.aucunCompteNeCorrespond")}</td></tr>}
+                      {filteredUsers.length === 0 && <tr><td colSpan={7} className="py-8 text-center text-soft">{tr("admin.users.aucunCompteNeCorrespond")}</td></tr>}
                     </tbody>
                   </table>
                 </div>
-                <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-sm">
-                  <span className="text-soft">{tr("admin.users.page")} {page} / {pages}</span>
-                  <div className="flex gap-2">
-                    <button className="btn-ghost !w-auto" disabled={!data.previous} onClick={() => setPage((p) => p - 1)}><ChevronLeft size={16} /> {tr("admin.users.precedent")}</button>
-                    <button className="btn-ghost !w-auto" disabled={!data.next} onClick={() => setPage((p) => p + 1)}>{tr("admin.users.suivant")} <ChevronRight size={16} /></button>
-                  </div>
-                </div>
+                <TablePager page={usersPaged.page} pages={usersPaged.pages} total={usersPaged.total} onChange={usersPaged.setPage} className="mt-3 rounded-xl border border-line" />
               </div>
             );
           }}

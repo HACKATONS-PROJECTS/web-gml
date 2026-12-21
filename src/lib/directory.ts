@@ -16,7 +16,7 @@ const NONE = { avatar: "bg-paper text-ink", chip: "bg-paper text-soft ring-line"
 
 export const isDirection = (dept?: string) => !!dept && /direction/i.test(dept);
 
-// Teintes fixes pour les pôles Dokoti (deux équipes ne doivent pas se confondre) ; hachage pour les autres
+// Teintes fixes pour les pôles GML (deux équipes ne doivent pas se confondre) ; hachage pour les autres
 const KNOWN: [RegExp, number][] = [
   [/studio/i, 2], // violet
   [/events?/i, 3], // rose

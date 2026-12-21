@@ -39,6 +39,7 @@ import {
   useUpdateDepartement,
   useUpdateSite,
 } from "@/lib/queries";
+import { TablePager, usePaged } from "@/components/TablePager";
 
 const LocationPickerMap = dynamic(() => import("./LocationPickerMap"), {
   ssr: false,
@@ -129,6 +130,7 @@ export default function OrganizationManager() {
       return true;
     });
   }, [sites, siteTypeFilter, siteGeoFilter, siteSearch]);
+  const sitePaged = usePaged(filteredSites, `${siteSearch}|${siteTypeFilter}`);
 
   // Filtrage des départements
   const filteredDepartements = useMemo(() => {
@@ -144,6 +146,7 @@ export default function OrganizationManager() {
       return true;
     });
   }, [departements, deptSiteFilter, deptSearch]);
+  const deptPaged = usePaged(filteredDepartements, `${deptSearch}|${deptSiteFilter}`);
 
   const handleDeleteSite = async () => {
     if (!deletingSite) return;
@@ -314,6 +317,7 @@ export default function OrganizationManager() {
               }
 
               return (
+                <>
                 <div className="overflow-x-auto rounded-xl border border-line bg-white shadow-sm">
                   <table className="w-full text-left text-xs border-collapse">
                     <thead className="border-b border-line bg-paper/60 text-soft">
@@ -327,7 +331,7 @@ export default function OrganizationManager() {
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-line">
-                      {filteredSites.map((s) => {
+                      {sitePaged.pageItems.map((s) => {
                         const typeCfg = TYPE_SITE_LABELS[s.type_site] ?? TYPE_SITE_LABELS.autre;
                         const hasGeo = Boolean(
                           s.localisation?.latitude &&
@@ -417,6 +421,8 @@ export default function OrganizationManager() {
                     </tbody>
                   </table>
                 </div>
+                <TablePager page={sitePaged.page} pages={sitePaged.pages} total={sitePaged.total} onChange={sitePaged.setPage} />
+                </>
               );
             }}
           </QueryBoundary>
@@ -469,6 +475,7 @@ export default function OrganizationManager() {
               }
 
               return (
+                <>
                 <div className="overflow-x-auto rounded-xl border border-line bg-white shadow-sm">
                   <table className="w-full text-left text-xs border-collapse">
                     <thead className="border-b border-line bg-paper/60 text-soft">
@@ -480,7 +487,7 @@ export default function OrganizationManager() {
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-line">
-                      {filteredDepartements.map((d) => (
+                      {deptPaged.pageItems.map((d) => (
                         <tr key={d.id_departement} className="hover:bg-sand/30 transition-colors">
                           <td className="p-3.5 font-semibold text-ink text-sm">
                             <div className="flex items-center gap-2">
@@ -533,6 +540,8 @@ export default function OrganizationManager() {
                     </tbody>
                   </table>
                 </div>
+                <TablePager page={deptPaged.page} pages={deptPaged.pages} total={deptPaged.total} onChange={deptPaged.setPage} />
+                </>
               );
             }}
           </QueryBoundary>
@@ -951,7 +960,7 @@ function DepartementFormModal({
             required
             value={nom}
             onChange={(e) => setNom(e.target.value)}
-            placeholder="Ex : Dokoti Studio, Dokoti Events, Direction RH"
+            placeholder="Ex : GML Studio, GML Events, Direction RH"
             className="field !py-2"
           />
         </div>

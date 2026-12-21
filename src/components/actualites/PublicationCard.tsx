@@ -68,7 +68,7 @@ export default function PublicationCard({ p }: { p: PublicationItem }) {
                 initials(p.auteur_nom)
               )}
             </span>
-            <span className="font-medium text-ink">{p.auteur_nom ?? "Dokoti"}</span>
+            <span className="font-medium text-ink">{p.auteur_nom ?? "GML"}</span>
             {p.date_publication && <span>· {fmtRelative(p.date_publication)}</span>}
           </span>
           {p.departements_noms.length > 0 && (

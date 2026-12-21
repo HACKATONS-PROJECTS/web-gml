@@ -39,16 +39,16 @@ export default function Login() {
       kicker: t("login.slides.vision.kicker", "Vision d'entreprise"),
       titleHighlight: t("login.slides.vision.titleHighlight", "Mieux communiquer"),
       titleRest: t("login.slides.vision.titleRest", "pour mieux performer."),
-      description: t("login.slides.vision.description", "L’intranet de Dokoti rassemble les actualités, documents, missions et idées de toute l’équipe au même endroit."),
-      badge: t("login.slides.vision.badge", "70 collaborateurs connectés"),
+      description: t("login.slides.vision.description", "L’intranet de GML rassemble les actualités, documents, missions et idées de toute l’équipe au même endroit."),
+      badge: t("login.slides.vision.badge", "Une seule plateforme pour toute l’équipe"),
       photo: PHOTOS.studio,
     },
     {
       kicker: t("login.slides.synergy.kicker", "Synergie des pôles"),
       titleHighlight: t("login.slides.synergy.titleHighlight", "Collaboration de départements"),
       titleRest: t("login.slides.synergy.titleRest", "l'excellence collective."),
-      description: t("login.slides.synergy.description", "La convergence de nos expertises audiovisuelles, événementielles et immobilières au sein d’une plateforme unifiée."),
-      badge: t("login.slides.synergy.badge", "3 pôles d'activité en synergie"),
+      description: t("login.slides.synergy.description", "La convergence de nos expertises en cartographie, photogrammétrie et inspection par drone au sein d’une plateforme unifiée."),
+      badge: t("login.slides.synergy.badge", "Des pôles d’activité en synergie"),
       photo: PHOTOS.team,
     },
     {
@@ -262,7 +262,7 @@ export default function Login() {
               <div className="kicker">{t("login.kicker", "Espace réservé au personnel")}</div>
               <h2 className="mt-1 text-2xl font-bold tracking-tight text-ink">{t("login.title", "Connexion")}</h2>
               <p className="mt-0.5 text-xs text-soft">
-                {t("login.subtitle", "Accédez à votre espace intranet Dokoti")}
+                {t("login.subtitle", "Accédez à votre espace intranet GML")}
               </p>
             </div>
 
@@ -295,7 +295,7 @@ export default function Login() {
                   type="email"
                   autoComplete="username"
                   className="field pl-9"
-                  placeholder={t("login.emailPlaceholder", "prenom.nom@dokoti.com")}
+                  placeholder={t("login.emailPlaceholder", "prenom.nom@gml.com")}
                 />
               </div>
             </div>

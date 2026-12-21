@@ -34,6 +34,7 @@ import {
   XCircle,
 } from "lucide-react";
 import Modal from "@/components/admin/Modal";
+import { TablePager, usePaged } from "@/components/TablePager";
 import { MaterielEmbed } from "@/components/materiel/Embed";
 import { InventoryReportForm } from "@/components/materiel/rapports/InventoryReportForm";
 import { TransfertsList } from "@/components/materiel/transferts/TransfertsList";
@@ -232,10 +233,7 @@ export default function MaterielManager() {
   const equipementsQ = useEquipements();
   const categoriesQ = useEquipementCategories();
   const sitesQ = useSites();
-  const reservationsQ = useReservations({
-    statut: resStatut !== "all" ? resStatut : undefined,
-    search: resSearch.trim() || undefined,
-  });
+  const reservationsQ = useReservations();
   const maintenancesQ = useMaintenances();
   const historyQ = useEquipementHistory(historyEqId || "");
 
@@ -256,8 +254,8 @@ export default function MaterielManager() {
   const equipements: ApiEquipement[] = equipementsQ.data ?? [];
   const categories = categoriesQ.data ?? [];
   const sites = sitesQ.data ?? [];
-  const reservations = reservationsQ.data?.results ?? [];
-  const maintenances = maintenancesQ.data?.results ?? [];
+  const allReservations = reservationsQ.data ?? [];
+  const maintenances = maintenancesQ.data ?? [];
 
   // Filtrage des équipements
   const filteredEquipements = useMemo(() => {
@@ -279,8 +277,23 @@ export default function MaterielManager() {
   }, [equipements, eqCat, eqStatut, eqSite, eqSearch]);
 
   const pendingReservationsCount = useMemo(() => {
-    return reservations.filter((r) => r.statut === "demandee").length;
-  }, [reservations]);
+    return allReservations.filter((r) => r.statut === "demandee").length;
+  }, [allReservations]);
+
+  const reservations = useMemo(() => {
+    const q = resSearch.trim().toLowerCase();
+    return allReservations.filter((r) => {
+      if (resStatut !== "all" && r.statut !== resStatut) return false;
+      if (!q) return true;
+      return [r.equipement_nom, r.equipement_reference, r.demandeur_nom, r.mission_reference, r.motif]
+        .some((v) => v?.toLowerCase().includes(q));
+    });
+  }, [allReservations, resStatut, resSearch]);
+
+  // Pagination d'affichage : les compteurs et filtres portent sur toutes les données, jamais sur une page tronquée.
+  const eqPaged = usePaged(filteredEquipements, `${eqCat}|${eqStatut}|${eqSite}|${eqSearch}`);
+  const resPaged = usePaged(reservations, `${resStatut}|${resSearch}`);
+  const maintPaged = usePaged(maintenances, "maintenances");
 
   // Gestion Équipement (Création / Modification)
   const handleOpenCreateEq = () => {
@@ -569,7 +582,7 @@ export default function MaterielManager() {
 
         <div>
           {tab === "equipements" && canManage && (
-            <button data-dokotia="ajouter-equipement" onClick={handleOpenCreateEq} className="btn btn-primary text-xs">
+            <button data-gmlia="ajouter-equipement" onClick={handleOpenCreateEq} className="btn btn-primary text-xs">
               <Plus size={15} /> {tr("admin.equipment.ajouterEquipement")}
             </button>
           )}
@@ -672,6 +685,7 @@ export default function MaterielManager() {
                 {tr("admin.equipment.aucunEquipementNeCorrespond")}
               </div>
             ) : (
+              <>
               <div className="overflow-x-auto">
                 <table className="w-full text-left border-collapse text-xs">
                   <thead>
@@ -685,7 +699,7 @@ export default function MaterielManager() {
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-line">
-                    {filteredEquipements.map((eq) => {
+                    {eqPaged.pageItems.map((eq) => {
                       const cfg = ETAT_BADGES[eq.etat] ?? ETAT_BADGES.disponible;
                       return (
                         <tr
@@ -770,6 +784,8 @@ export default function MaterielManager() {
                   </tbody>
                 </table>
               </div>
+              <TablePager page={eqPaged.page} pages={eqPaged.pages} total={eqPaged.total} onChange={eqPaged.setPage} />
+              </>
             )}
           </div>
         </div>
@@ -817,6 +833,7 @@ export default function MaterielManager() {
                 {tr("admin.equipment.aucuneReservationTrouveeCes")}
               </div>
             ) : (
+              <>
               <div className="overflow-x-auto">
                 <table className="w-full text-left border-collapse text-xs">
                   <thead>
@@ -830,7 +847,7 @@ export default function MaterielManager() {
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-line">
-                    {reservations.map((r) => {
+                    {resPaged.pageItems.map((r) => {
                       const cfg = RES_BADGES[r.statut] ?? { label: r.statut, badge: "bg-stone-100 text-stone-700" };
 
                       return (
@@ -917,6 +934,8 @@ export default function MaterielManager() {
                   </tbody>
                 </table>
               </div>
+              <TablePager page={resPaged.page} pages={resPaged.pages} total={resPaged.total} onChange={resPaged.setPage} />
+              </>
             )}
           </div>
         </div>
@@ -935,6 +954,7 @@ export default function MaterielManager() {
                 {tr("admin.equipment.aucunTicketMaintenanceOu")}
               </div>
             ) : (
+              <>
               <div className="overflow-x-auto">
                 <table className="w-full text-left border-collapse text-xs">
                   <thead>
@@ -948,7 +968,7 @@ export default function MaterielManager() {
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-line">
-                    {maintenances.map((m) => (
+                    {maintPaged.pageItems.map((m) => (
                       <tr key={m.id_maintenance} className="hover:bg-sand/30 transition-colors">
                         <td className="p-3.5 font-semibold text-ink">{m.equipement_nom ?? m.equipement}</td>
                         <td className="p-3.5 uppercase text-[11px] font-mono text-soft">{m.type_maintenance}</td>
@@ -998,6 +1018,8 @@ export default function MaterielManager() {
                   </tbody>
                 </table>
               </div>
+              <TablePager page={maintPaged.page} pages={maintPaged.pages} total={maintPaged.total} onChange={maintPaged.setPage} />
+              </>
             )}
           </div>
         </div>

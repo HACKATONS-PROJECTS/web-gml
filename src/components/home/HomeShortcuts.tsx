@@ -36,11 +36,11 @@ export default function HomeShortcuts() {
         ))}
       </div>
       <div className="card mt-2 flex flex-col items-stretch gap-4 overflow-hidden !p-0 md:flex-row md:items-center">
-        <div className="relative aspect-[1128/191] w-full bg-white md:w-1/2 md:shrink-0">
-          <Image src={PHOTOS.brand.src} alt={PHOTOS.brand.alt} fill sizes="(min-width: 768px) 50vw, 100vw" className="object-contain" />
+        <div className="relative aspect-[16/6] w-full bg-white md:w-1/2 md:shrink-0">
+          <Image src={PHOTOS.brand.src} alt={PHOTOS.brand.alt} fill sizes="(min-width: 768px) 50vw, 100vw" className="object-contain p-4" />
         </div>
         <p className="px-4 pb-4 text-sm leading-relaxed text-soft md:py-4 md:pl-0 md:pr-5">
-          <span className="font-semibold text-ink">Dokoti studio events services</span> — {t("home.brandDescription", "production audiovisuelle, studio photo et couverture évènementielle. Cet intranet rassemble tout ce dont l’équipe a besoin pour bien le faire.")}
+          <span className="font-semibold text-ink">GML&amp;CO</span> — {t("home.brandDescription", "jeune startup camerounaise spécialisée dans les sciences spatiales et aérospatiales, dont la mission est d’implémenter une vision et une culture du drone au Cameroun et en Afrique centrale. Cet intranet rassemble tout ce dont l’équipe a besoin pour bien le faire.")}
         </p>
       </div>
     </section>

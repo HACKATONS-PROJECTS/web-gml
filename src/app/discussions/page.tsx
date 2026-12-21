@@ -81,7 +81,7 @@ export default function DiscussionsListPage() {
               : t("chat.list.upToDate")
         }
       >
-        <button data-dokotia="nouvelle-discussion" type="button" onClick={() => setIsCreateOpen(true)} className="btn">
+        <button data-gmlia="nouvelle-discussion" type="button" onClick={() => setIsCreateOpen(true)} className="btn">
           <Plus size={16} />
           {t("discussionsPage.newDiscussion", "Nouvelle discussion")}
         </button>

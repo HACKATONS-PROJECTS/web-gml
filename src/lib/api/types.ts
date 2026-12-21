@@ -1,13 +1,10 @@
-import type { documents, events, missions, news, suggestionStats, Status } from "@/lib/data";
-
-// ── Contenus (modules pas encore branchés sur l'API) ──
-export type { Status };
-export type News = (typeof news)[number];
-export type EventItem = (typeof events)[number];
-export type Mission = (typeof missions)[number];
-export type DocumentItem = (typeof documents)[number];
-export type StatItem = (typeof suggestionStats)[number];
-export type NewSuggestion = { category: string; description: string; anonymous: boolean };
+// ── Contenus de l'accueil (forme exposée par contentApi, construite depuis les vraies données de l'API) ──
+export type Status = "a_venir" | "en_cours" | "terminee";
+export type Priority = "info" | "important" | "urgent";
+export type EventKind = "reunion" | "mission" | "formation" | "publication" | "autre";
+export type News = { id: number; uuid?: string; title: string; meta: string; tag: string; version: number; priority: Priority };
+export type EventItem = { id: string; title: string; day: string; month: string; time: string; place: string; kind: EventKind };
+export type Mission = { id: number; title: string; info: string; team: string; status: Status };
 
 // ── Module accounts (formes exactes renvoyées par l'API Django) ──
 export type Paginated<T> = { count: number; next: string | null; previous: string | null; results: T[] };

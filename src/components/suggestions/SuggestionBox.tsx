@@ -63,7 +63,7 @@ export default function SuggestionBox() {
         description={t("suggestions.description", "Vos idées et vos préoccupations arrivent directement à la RH et à la Direction. Chaque suggestion reçoit une réponse, visible par tous.")}
       >
         {canCreate && (
-          <button data-dokotia="nouvelle-suggestion" type="button" className="btn" onClick={() => setCreating(true)}>
+          <button data-gmlia="nouvelle-suggestion" type="button" className="btn" onClick={() => setCreating(true)}>
             <Plus size={16} aria-hidden /> {t("common.create", "Nouvelle suggestion")}
           </button>
         )}

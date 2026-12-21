@@ -17,7 +17,7 @@ type Message =
 
 // Identifiant de la conversation en cours : la retrouver après un rechargement de page.
 // Le contenu reste côté serveur, qui l'efface après quelques heures.
-const STORAGE_KEY = "dokotia:conversation";
+const STORAGE_KEY = "gmlia:conversation";
 const MAX_LENGTH = 2000;
 
 // Questions d'amorce, proposées seulement si le profil permet d'en tirer une réponse utile
@@ -161,7 +161,7 @@ export default function AssistButton() {
                 <Sparkles size={18} />
               </span>
               <div className="min-w-0 flex-1">
-                <p className="font-display text-base font-semibold leading-tight text-ink">dokotIA</p>
+                <p className="font-display text-base font-semibold leading-tight text-ink">GML IA</p>
                 <p className="truncate text-xs text-soft">{tr("assistant.tagline")}</p>
               </div>
               {messages.length > 0 && (

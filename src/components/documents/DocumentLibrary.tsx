@@ -11,6 +11,8 @@ import { useDebounced } from "@/lib/useDebounced";
 import { useTranslation } from "@/lib/i18n";
 import DocRow from "./DocRow";
 import UploadModal from "./UploadModal";
+import { PAGE_SIZE } from "@/lib/api/client";
+import { TablePager, usePageState } from "@/components/TablePager";
 
 /** Documents administratifs : un seul endroit pour la version de référence des fiches, cahiers des charges et comptes rendus. */
 export default function DocumentLibrary() {
@@ -24,7 +26,8 @@ export default function DocumentLibrary() {
   const [search, setSearch] = useState("");
   const [uploading, setUploading] = useState(false);
   const q = useDebounced(search.trim());
-  const docs = useDocs({ categorie, departement, statut, search: q || undefined });
+  const [pageNo, setPageNo] = usePageState(`${categorie}|${departement}|${statut}|${q}`);
+  const docs = useDocs({ categorie, departement, statut, search: q || undefined, page: pageNo });
 
   const total = categories.data?.reduce((n, c) => n + c.nb_documents, 0);
   const pill = (active: boolean) =>
@@ -41,7 +44,7 @@ export default function DocumentLibrary() {
         width="max-w-5xl"
       >
         {can(me, "documents.upload") && (
-          <button data-dokotia="deposer-document" type="button" className="btn" onClick={() => setUploading(true)}>
+          <button data-gmlia="deposer-document" type="button" className="btn" onClick={() => setUploading(true)}>
             <Upload size={17} aria-hidden /> {t("documents.upload", "Déposer un document")}
           </button>
         )}
@@ -120,6 +123,7 @@ export default function DocumentLibrary() {
                 <p className="text-center text-sm text-soft">
                   {page.count} document{page.count > 1 ? "s" : ""}
                 </p>
+                <TablePager page={pageNo} pages={Math.max(1, Math.ceil(page.count / PAGE_SIZE))} total={page.count} pageSize={PAGE_SIZE} onChange={setPageNo} className="card !py-3" />
               </div>
             )
           }

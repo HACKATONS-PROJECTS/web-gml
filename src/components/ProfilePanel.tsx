@@ -244,7 +244,7 @@ export default function ProfilePanel() {
 
                 <div className="flex shrink-0 flex-col gap-2 self-stretch sm:flex-row sm:self-auto">
 
-                  <button data-dokotia="modifier-profil"
+                  <button data-gmlia="modifier-profil"
 
                     type="button"
 
@@ -258,7 +258,7 @@ export default function ProfilePanel() {
 
                   </button>
 
-                  <button data-dokotia="deconnexion"
+                  <button data-gmlia="deconnexion"
 
                     type="button"
 

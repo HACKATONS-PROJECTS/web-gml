@@ -66,7 +66,7 @@ export interface TacheInput {
 
 async function list(f: TacheFilters) {
   const out: Tache[] = [];
-  for (let page = 1; page <= 20; page++) {
+  for (let page = 1; page <= 500; page++) {
     const { data } = await api.get<Paginated<Tache>>("/projects/taches", {
       params: {
         page,

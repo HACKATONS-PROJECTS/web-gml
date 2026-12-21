@@ -57,7 +57,7 @@ export default function HomeWelcome() {
     >
       {/* Photo du studio en plein cadre, sous un voile léger qui garde le texte lisible */}
       <Image
-        src={IMAGES.homeHero ?? "/images/accueil-banniere.svg"}
+        src={IMAGES.homeHero ?? PHOTOS.team.src}
         alt={PHOTOS.studio.alt}
         fill
         preload
@@ -86,7 +86,7 @@ export default function HomeWelcome() {
           {role && <p className="text-sm text-white/80 sm:text-base">{role}</p>}
           <p className="mt-1 text-xs leading-relaxed text-white/75 sm:text-sm">
             {t("home.portalSubtitle", "Bienvenue sur votre portail d'entreprise")}{" "}
-            <span className="font-semibold text-sky-300">Dokoti</span>.{" "}
+            <span className="font-semibold text-sky-300">GML</span>.{" "}
             {t("home.portalDescription", "Consultez vos indicateurs du jour, notes de service et documents de référence.")}
           </p>
         </div>

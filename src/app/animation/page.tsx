@@ -148,7 +148,7 @@ export default function AnimationPage() {
       <PageHeader
         kicker={t("animation.kicker", "Vie d'équipe")}
         title={t("animation.title", "Animation & Gamification")}
-        description={t("animation.description", "Quiz, challenges, sondages et succès collectifs Dokoti.")}
+        description={t("animation.description", "Quiz, challenges, sondages et succès collectifs GML.")}
       >
         <button onClick={() => setPropositionOpen(true)} className="btn-ghost !w-auto text-xs">
           <Lightbulb size={14} /> {tr("animation.page.propose")}
@@ -404,7 +404,7 @@ export default function AnimationPage() {
                   <div key={vic.id_contenu} className="card !p-5 flex flex-col justify-between space-y-3">
                     <div>
                       <div className="mb-1 flex items-center justify-between gap-2">
-                        <span className="tag bg-emerald-50 text-emerald-700">{vic.client_nom || tr("animation.page.dokotiClient")}</span>
+                        <span className="tag bg-emerald-50 text-emerald-700">{vic.client_nom || tr("animation.page.gmlClient")}</span>
                         {vic.mission_reference && <span className="font-mono text-xs text-soft">{tr("animation.page.missionRef", { ref: vic.mission_reference })}</span>}
                       </div>
                       <h4 className="mt-2 font-display text-base font-semibold text-ink">{vic.titre}</h4>
@@ -417,7 +417,7 @@ export default function AnimationPage() {
                     </div>
                     <InlineMessage>{cardErrors[vic.id_contenu]}</InlineMessage>
                     <div className="flex items-center justify-between border-t border-line pt-3">
-                      <span className="text-xs text-soft">{tr("animation.page.sharedBy", { name: vic.auteur_nom || tr("animation.page.dokotiTeam") })}</span>
+                      <span className="text-xs text-soft">{tr("animation.page.sharedBy", { name: vic.auteur_nom || tr("animation.page.gmlTeam") })}</span>
                       <button
                         onClick={() => runOnCard(vic.id_contenu, () => likeVictoireMut.mutateAsync(vic.id_contenu))}
                         aria-pressed={vic.a_like}

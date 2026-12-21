@@ -131,7 +131,7 @@ function Calendar({ today }: { today: Date }) {
         description={t("calendar.description", "Missions terrain, réunions, formations et dates clés de toute l’entreprise, au même endroit.")}
       >
         {can(me, "calendar.create_event") && (
-          <button data-dokotia="nouvelle-activite" type="button" className="btn" onClick={() => setCreating(true)}>
+          <button data-gmlia="nouvelle-activite" type="button" className="btn" onClick={() => setCreating(true)}>
             <CalendarPlus size={17} aria-hidden /> {t("calendar.newActivity", "Nouvelle activité")}
           </button>
         )}

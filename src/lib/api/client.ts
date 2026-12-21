@@ -1,9 +1,6 @@
 import axios, { type AxiosError, type AxiosInstance } from "axios";
 import { tr } from "@/lib/i18n-core";
-
-/** true → les modules de contenu (actualités, missions…) répondent avec des données locales (lib/api/mock.ts).
- *  Le module accounts, lui, appelle toujours la vraie API. */
-export const MOCK = process.env.NEXT_PUBLIC_USE_MOCKS !== "false";
+import type { Paginated } from "./types";
 
 export class ApiError extends Error {
   status?: number;
@@ -72,3 +69,22 @@ export const api = make("/api/proxy");
 export const bff = make("/api/auth");
 
 export const getErrorMessage = (e: unknown) => (e instanceof Error ? e.message : tr("labels.errors.unexpected"));
+
+/** PAGE_SIZE de REST_FRAMEWORK côté Django (non modifiable par le client). */
+export const PAGE_SIZE = 20;
+
+/**
+ * Récupère TOUTES les pages d'une liste DRF (l'API pagine par 20). À utiliser dès qu'une liste sert à compter, filtrer,
+ * trier ou alimenter un tableau de bord : lire seulement la 1re page tronque silencieusement les résultats.
+ * Accepte aussi un endpoint non paginé (tableau brut).
+ */
+export async function fetchAll<T>(url: string, params: Record<string, unknown> = {}, maxPages = 500): Promise<T[]> {
+  const out: T[] = [];
+  for (let page = 1; page <= maxPages; page++) {
+    const { data } = await api.get<Paginated<T> | T[]>(url, { params: { ...params, page } });
+    if (Array.isArray(data)) return data;
+    out.push(...data.results);
+    if (!data.next) break;
+  }
+  return out;
+}

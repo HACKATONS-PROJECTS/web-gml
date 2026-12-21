@@ -4,12 +4,12 @@ import Sidebar from "./Sidebar";
 import AppHeader from "./AppHeader";
 import AppFooter from "./AppFooter";
 import AssistButton from "./AssistButton";
-import DokotiaHighlight from "./assistant/DokotiaHighlight";
+import GmlIaHighlight from "./assistant/GmlIaHighlight";
 import MobileTabBar from "./MobileTabBar";
 import { SidebarProvider } from "@/lib/useSidebar";
 import NotificationProvider from "./notifications/NotificationProvider";
 
-// /login s'affiche sans en-tête, sans barre latérale ni Dokoti Assist.
+// /login s'affiche sans en-tête, sans barre latérale ni GML Assist.
 export default function Shell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   if (pathname.startsWith("/login")) return <>{children}</>;
@@ -59,7 +59,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
 
           {/* Assistant flottant (masqué dans le chat pour ne pas masquer le champ d'envoi) */}
           {!isChat && <AssistButton />}
-          <DokotiaHighlight />
+          <GmlIaHighlight />
         </div>
       </SidebarProvider>
     </NotificationProvider>

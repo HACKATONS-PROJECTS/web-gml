@@ -50,7 +50,7 @@ export default function MissionPanel({ m, onBack }: { m: MapMission; onBack: () 
       {/* Action terrain en un clic */}
       {next && can(me, "missions.update_status") && (
         <div>
-          <button data-dokotia="statut-mission"
+          <button data-gmlia="statut-mission"
             type="button"
             className={`btn w-full !min-h-12 !text-base ${next.to === "en_cours" ? "" : "!bg-none !bg-ink !text-white"}`}
             disabled={update.isPending}

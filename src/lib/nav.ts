@@ -34,7 +34,7 @@ export type NavGroup = {
   readonly items: readonly NavItem[];
 };
 
-// Rubriques de l'intranet Dokoti, regroupées par usage pour garder une navigation courte et lisible.
+// Rubriques de l'intranet GML, regroupées par usage pour garder une navigation courte et lisible.
 export const NAV_GROUPS: readonly NavGroup[] = [
   {
     label: "Au quotidien",

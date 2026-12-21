@@ -37,7 +37,7 @@ export default function PersonSheet({
       open
       onClose={onClose}
       title={fullName(u)}
-      subtitle={u.fonction || tr("directory.dokotiStaff")}
+      subtitle={u.fonction || tr("directory.gmlStaff")}
       size="md"
     >
       <div className="-mt-2 space-y-5">

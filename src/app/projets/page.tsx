@@ -35,6 +35,7 @@ import {
 } from "@/lib/queries";
 import { getDateLocale, tr, useTranslation } from "@/lib/i18n";
 import { missionStatus } from "@/lib/missions";
+import { TablePager, usePaged } from "@/components/TablePager";
 
 const STATUT_CONFIG: Record<
   ProjetStatut,
@@ -113,6 +114,7 @@ export default function ProjetsPage() {
       return true;
     });
   }, [projects, selectedStatut, selectedSite, search]);
+  const projPaged = usePaged(filteredProjects, `${search}|${selectedStatut}|${selectedSite}|${viewMode}`);
 
   const canManage = can(me, "projects.create") || can(me, "projects.edit");
 
@@ -271,8 +273,9 @@ export default function ProjetsPage() {
 
             if (viewMode === "grid") {
               return (
+                <>
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                  {filteredProjects.map((p) => {
+                  {projPaged.pageItems.map((p) => {
                     const st = STATUT_CONFIG[p.statut] ?? STATUT_CONFIG.planifie;
                     return (
                       <div
@@ -357,11 +360,14 @@ export default function ProjetsPage() {
                     );
                   })}
                 </div>
+                <TablePager page={projPaged.page} pages={projPaged.pages} total={projPaged.total} onChange={projPaged.setPage} className="mt-4 rounded-xl border border-line bg-white" />
+                </>
               );
             }
 
             // Vue Table
             return (
+              <>
               <div className="overflow-x-auto rounded-xl border border-line bg-white shadow-sm">
                 <table className="w-full text-left text-sm">
                   <thead className="border-b border-line bg-paper/60 text-xs font-semibold uppercase tracking-wider text-soft">
@@ -375,7 +381,7 @@ export default function ProjetsPage() {
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-line">
-                    {filteredProjects.map((p) => {
+                    {projPaged.pageItems.map((p) => {
                       const st = STATUT_CONFIG[p.statut] ?? STATUT_CONFIG.planifie;
                       return (
                         <tr
@@ -423,6 +429,8 @@ export default function ProjetsPage() {
                   </tbody>
                 </table>
               </div>
+              <TablePager page={projPaged.page} pages={projPaged.pages} total={projPaged.total} onChange={projPaged.setPage} />
+              </>
             );
           }}
         </QueryBoundary>

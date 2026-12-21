@@ -445,7 +445,7 @@ export default function MaterielPage() {
 
                         <div className="flex items-center gap-2 pt-1">
                           <button
-                            data-dokotia={isDispo && canReserve ? "reserver-materiel" : undefined}
+                            data-gmlia={isDispo && canReserve ? "reserver-materiel" : undefined}
                             type="button"
                             onClick={() => handleOpenReserve(item)}
                             className={`w-full btn ${

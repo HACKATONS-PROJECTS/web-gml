@@ -37,6 +37,7 @@ import {
   useSites,
   useUpdateProject,
 } from "@/lib/queries";
+import { TablePager, usePaged } from "@/components/TablePager";
 
 const STATUT_CONFIG: Record<
   ProjetStatut,
@@ -99,6 +100,7 @@ export default function ProjectsManager() {
       return true;
     });
   }, [projects, selectedStatut, search]);
+  const projPaged = usePaged(filteredProjects, search);
 
   const handleDelete = async () => {
     if (!deletingProject) return;
@@ -142,7 +144,7 @@ export default function ProjectsManager() {
         </div>
 
         {canCreate && (
-          <button data-dokotia="nouveau-projet"
+          <button data-gmlia="nouveau-projet"
             type="button"
             key="btn-new-project"
             onClick={() => {
@@ -169,6 +171,7 @@ export default function ProjectsManager() {
           }
 
           return (
+            <>
             <div className="overflow-x-auto rounded-xl border border-line bg-white shadow-sm">
               <table className="w-full text-left text-sm">
                 <thead className="border-b border-line bg-paper/60 text-xs font-semibold uppercase tracking-wider text-soft">
@@ -183,7 +186,7 @@ export default function ProjectsManager() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-line">
-                  {filteredProjects.map((p) => {
+                  {projPaged.pageItems.map((p) => {
                     const st = STATUT_CONFIG[p.statut] ?? STATUT_CONFIG.planifie;
                     return (
                       <tr key={p.id_projet} className="hover:bg-paper/40 transition-colors">
@@ -257,6 +260,8 @@ export default function ProjectsManager() {
                 </tbody>
               </table>
             </div>
+            <TablePager page={projPaged.page} pages={projPaged.pages} total={projPaged.total} onChange={projPaged.setPage} />
+            </>
           );
         }}
       </QueryBoundary>

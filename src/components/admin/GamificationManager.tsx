@@ -305,7 +305,7 @@ export default function GamificationManager() {
             <ContenuRow
               key={vic.id_contenu}
               item={vic}
-              tags={<span className="text-xs font-semibold text-ink">{vic.client_nom || tr("admin.gamif.clientDokoti")}</span>}
+              tags={<span className="text-xs font-semibold text-ink">{vic.client_nom || tr("admin.gamif.clientGml")}</span>}
               meta={vic.temoignage ? `« ${vic.temoignage} »` : vic.description}
             >
               {vic.statut !== "valide" && (

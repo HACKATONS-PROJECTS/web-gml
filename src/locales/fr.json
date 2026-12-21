@@ -37,7 +37,14 @@
     "continue": "Continuer",
     "optional": "(facultatif)",
     "add": "Ajouter",
-    "clearSearch": "Effacer la recherche"
+    "clearSearch": "Effacer la recherche",
+    "pager": {
+      "label": "Pagination",
+      "range": "{from}–{to} sur {total}",
+      "page": "Page {page} / {pages}",
+      "previous": "Précédent",
+      "next": "Suivant"
+    }
   },
   "languages": {
     "fr": "Français",
@@ -52,7 +59,7 @@
     "myProfile": "Mon profil",
     "online": "En ligne",
     "defaultRole": "Collaborateur",
-    "intranet": "Intranet Dokoti"
+    "intranet": "Intranet GML"
   },
   "nav": {
     "home": "Accueil",
@@ -88,7 +95,7 @@
     "expandMenu": "Agrandir le menu",
     "closeMenu": "Fermer le menu",
     "logout": "Se déconnecter",
-    "homeAria": "Accueil Dokoti",
+    "homeAria": "Accueil GML",
     "mainNavigation": "Navigation principale",
     "sections": "Rubriques"
   },
@@ -119,7 +126,7 @@
     "noTasksAssigned": "Aucune tâche ne vous est affectée.",
     "allUpToDate": "Tout est à jour : aucune tâche en cours.",
     "quickAccess": "Accès rapide",
-    "brandDescription": "production audiovisuelle, studio photo et couverture évènementielle. Cet intranet rassemble tout ce dont l’équipe a besoin pour bien le faire.",
+    "brandDescription": "jeune startup camerounaise spécialisée dans les sciences spatiales et aérospatiales, dont la mission est d’implémenter une vision et une culture du drone au Cameroun et en Afrique centrale. Cet intranet rassemble tout ce dont l’équipe a besoin pour bien le faire.",
     "toRead": "À lire",
     "noPublications": "Aucune publication pour le moment.",
     "upcomingAppointments": "Prochains rendez-vous",
@@ -157,7 +164,7 @@
     "other": "Événement"
   },
   "footer": {
-    "copyright": "© 2026 Dokoti · Intranet",
+    "copyright": "© 2026 GML · Intranet",
     "motto": "« Mieux communiquer pour mieux performer »"
   },
   "auth": {
@@ -171,9 +178,9 @@
   "login": {
     "kicker": "Espace réservé au personnel",
     "title": "Connexion",
-    "subtitle": "Accédez à votre espace intranet Dokoti",
+    "subtitle": "Accédez à votre espace intranet GML",
     "emailLabel": "Adresse e-mail professionnelle",
-    "emailPlaceholder": "prenom.nom@dokoti.com",
+    "emailPlaceholder": "prenom.nom@gml.com",
     "passwordLabel": "Mot de passe",
     "rememberMe": "Rester connecté",
     "forgotPassword": "Mot de passe oublié ?",
@@ -192,15 +199,15 @@
         "kicker": "Vision d'entreprise",
         "titleHighlight": "Mieux communiquer",
         "titleRest": "pour mieux performer.",
-        "description": "L’intranet de Dokoti rassemble les actualités, documents, missions et idées de toute l’équipe au même endroit.",
-        "badge": "70 collaborateurs connectés"
+        "description": "L’intranet de GML rassemble les actualités, documents, missions et idées de toute l’équipe au même endroit.",
+        "badge": "Une seule plateforme pour toute l’équipe"
       },
       "synergy": {
         "kicker": "Synergie des pôles",
         "titleHighlight": "Collaboration de départements",
         "titleRest": "l'excellence collective.",
-        "description": "La convergence de nos expertises audiovisuelles, événementielles et immobilières au sein d’une plateforme unifiée.",
-        "badge": "3 pôles d'activité en synergie"
+        "description": "La convergence de nos expertises en cartographie, photogrammétrie et inspection par drone au sein d’une plateforme unifiée.",
+        "badge": "Des pôles d’activité en synergie"
       },
       "coordination": {
         "kicker": "Coordination terrain",
@@ -222,35 +229,13 @@
     "kicker": "Collaboration inter-pôles",
     "title": "Espace de partage départemental",
     "openDiscussions": "Ouvrir les discussions",
-    "active": "Actif",
     "activeMission": "Mission active",
     "joinChannel": "Rejoindre le canal",
-    "departments": {
-      "studio": {
-        "name": "Dokoti Studio",
-        "tagline": "Pôle Audiovisuel & Post-production",
-        "desc": "Partage de rushs, fiches techniques de tournage, briefs créatifs et validations clients.",
-        "activeMission": "Shooting Corporate TechCam",
-        "filesCount": "42 fichiers",
-        "members": "14 collaborateurs"
-      },
-      "events": {
-        "name": "Dokoti Events",
-        "tagline": "Pôle Événementiel & Logistique",
-        "desc": "Cahiers des charges scénographiques, plannings de déploiement et fiches prestataires.",
-        "activeMission": "Soirée de Gala Annuelle",
-        "filesCount": "38 fichiers",
-        "members": "22 collaborateurs"
-      },
-      "immo": {
-        "name": "Dokoti IMMO",
-        "tagline": "Pôle Gestion & Expertise Immobilière",
-        "desc": "Dossiers d'audit, baux locatifs, fiches d'état des lieux et rapports notariés.",
-        "activeMission": "Inspection Complexe Bonapriso",
-        "filesCount": "56 fichiers",
-        "members": "18 collaborateurs"
-      }
-    }
+    "documents": "{count} document(s)",
+    "members": "{count} collaborateur(s)",
+    "noActiveMission": "Aucune",
+    "activeMissions": "{count} missions en cours",
+    "empty": "Aucun département n’est configuré pour le moment."
   },
   "profile": {
     "kicker": "Mon compte",
@@ -369,7 +354,7 @@
       "type": "Type de publication",
       "priority": "Niveau de priorité",
       "title": "Titre de la publication",
-      "titlePlaceholder": "Ex. Changement d’horaire — mission Dokoti IMMO du 9 octobre",
+      "titlePlaceholder": "Ex. Changement d’horaire — mission GML IMMO du 9 octobre",
       "summary": "Résumé court",
       "summaryHint": "(affiché dans le fil d'accueil)",
       "summaryPlaceholder": "En quelques mots clés pour capter l'attention...",
@@ -450,7 +435,7 @@
       "errEnd": "L’heure de fin doit être après l’heure de début.",
       "subtitle": "Planification d'une réunion, intervention ou atelier",
       "title": "Titre de l'activité",
-      "titlePlaceholder": "Ex. Réunion hebdomadaire Dokoti Studio",
+      "titlePlaceholder": "Ex. Réunion hebdomadaire GML Studio",
       "type": "Type d'événement",
       "site": "Site",
       "allSites": "Tous les sites",
@@ -475,9 +460,9 @@
       "organizedBy": "Organisé par {{name}}",
       "participantsOne": "{{count}} participant inscrit",
       "participantsMany": "{{count}} participants inscrits",
-      "isMission": "Cette activité correspond à une mission terrain Dokoti.",
+      "isMission": "Cette activité correspond à une mission terrain GML.",
       "seeMap": "Voir la carte",
-      "isProject": "Cette activité correspond à un jalon de projet Dokoti.",
+      "isProject": "Cette activité correspond à un jalon de projet GML.",
       "seeProject": "Voir le projet",
       "overlaps": "Chevauche : {{list}}",
       "leave": "Me désister",
@@ -578,7 +563,7 @@
     "description": "Trouver un interlocuteur, son rôle, son équipe et ses coordonnées professionnelles.",
     "tabPeople": "Collaborateurs",
     "tabOrg": "Organigramme",
-    "teamTitle": "L’équipe Dokoti",
+    "teamTitle": "L’équipe GML",
     "teamDesc": "Photographes, vidéastes, maquilleuses, régisseurs et équipes support : chaque fiche donne le rôle, l’équipe et la bonne façon de joindre la personne.",
     "searchPlaceholder": "Rechercher un collaborateur, un métier, un site…",
     "openChatError": "Impossible d’ouvrir la discussion. Réessayez.",
@@ -593,7 +578,7 @@
     "call": "Appeler",
     "noPhone": "Pas de téléphone",
     "messageTo": "Envoyer un message à {{name}}",
-    "dokotiStaff": "Collaborateur Dokoti",
+    "gmlStaff": "Collaborateur GML",
     "gender": "Genre",
     "male": "Masculin",
     "female": "Féminin",
@@ -902,7 +887,7 @@
       "shareWin": "Partager un succès",
       "loadingWins": "Chargement du mur des victoires…",
       "noWins": "Aucun succès publié pour le moment.",
-      "dokotiClient": "Client Dokoti",
+      "gmlClient": "Client GML",
       "missionRef": "Mission {{ref}}",
       "sharedBy": "Partagé par {{name}}",
       "loadingGames": "Chargement des jeux…",
@@ -951,7 +936,7 @@
       "attemptsOne": "{{count}} tentative restante",
       "attemptsMany": "{{count}} tentatives restantes",
       "votes": "{{count}} vote(s)",
-      "dokotiTeam": "l'équipe Dokoti"
+      "gmlTeam": "l'équipe GML"
     }
   },
   "discussionsPage": {
@@ -1302,10 +1287,10 @@
       "partenaire": "Partenaire"
     },
     "photos": {
-      "team": "Trois membres de l'équipe Dokoti posent avec un appareil photo, un carnet et des pinceaux de maquillage",
-      "brand": "Dokoti studio events services — production audiovisuelle, studio photo, couverture évènementielle",
-      "studio": "Accueil du studio Dokoti à Bonamoussadi : comptoir, salon d'attente et photos exposées",
-      "photographer": "Photographe Dokoti cadrant une prise de vue, en noir et blanc"
+      "team": "Drone en vol au-dessus d'un plan d'eau",
+      "brand": "Logo Global Map Lumia (GML)",
+      "studio": "Drone de prise de vue dans les nuages",
+      "photographer": "Drone en vol, soulevant de la poussière"
     }
   },
   "tasks": {
@@ -2109,7 +2094,7 @@
       "aucunePropositionRecue": "Aucune proposition reçue.",
       "propositionsDepartements": "Propositions des départements",
       "victoire": "la victoire « {{titre}} »",
-      "clientDokoti": "Client Dokoti",
+      "clientGml": "Client GML",
       "aucuneVictoirePartagee": "Aucune victoire partagée.",
       "temoignagesClientsReussites": "Témoignages clients et réussites",
       "jeu": "le jeu « {{titre}} »",
@@ -2478,19 +2463,19 @@
       "suggestion": "Comment déposer une suggestion ?"
     },
     "rateLimited": "Vous avez posé beaucoup de questions d'un coup. Patientez un instant avant de réessayer.",
-    "aria": "Assistant dokotIA",
+    "aria": "Assistant GML IA",
     "tagline": "Votre assistant de l'intranet",
     "newConversation": "Nouvelle conversation",
     "close": "Fermer l'assistant",
     "resuming": "Reprise de la conversation…",
-    "hello": "Bonjour, je suis dokotIA.",
+    "hello": "Bonjour, je suis GML IA.",
     "intro": "Je réponds à vos questions sur l'intranet : vos missions, le planning, les démarches à suivre… selon ce que votre profil vous permet de consulter.",
     "toStart": "Pour commencer",
-    "typing": "dokotIA rédige sa réponse",
+    "typing": "GML IA rédige sa réponse",
     "placeholder": "Posez votre question…",
-    "inputAria": "Votre question à dokotIA",
+    "inputAria": "Votre question à GML IA",
     "ephemeral": "Conversation effacée après quelques heures.",
-    "open": "Ouvrir l'assistant dokotIA"
+    "open": "Ouvrir l'assistant GML IA"
   },
   "materiel": {
     "1_transfert_en_transit_a_receptionner": "1 transfert en transit à réceptionner",

@@ -3,7 +3,7 @@ import type { AppartenanceItem, DepartementItem, Paginated, SiteItem } from "./t
 
 async function fetchAll<T>(url: string): Promise<T[]> {
   const out: T[] = [];
-  for (let page = 1; page <= 20; page++) {
+  for (let page = 1; page <= 500; page++) {
     const { data } = await api.get<Paginated<T>>(url, { params: { page } });
     out.push(...data.results);
     if (!data.next) break;

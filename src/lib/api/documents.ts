@@ -1,5 +1,5 @@
 // Module documents (GED) de l'API Django (/api/documents/documents/…).
-import { api } from "./client";
+import { api, fetchAll } from "./client";
 import type { Paginated } from "./types";
 
 export interface ApiCategorieDoc {
@@ -159,7 +159,7 @@ const form = (fields: Record<string, string | Blob | undefined>) => {
 };
 
 export const gedApi = {
-  categories: async () => (await api.get<Paginated<DocCategory>>("/documents/categories")).data.results,
+  categories: () => fetchAll<DocCategory>("/documents/categories"),
   list: async (f: DocFilters) =>
     (
       await api.get<Paginated<DocListItem>>("/documents/documents", {

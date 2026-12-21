@@ -1,5 +1,5 @@
 // Module materiel_et_logistique de l'API Django (/api/materiel_et_logistique/…).
-import { api } from "./client";
+import { api, ApiError, fetchAll } from "./client";
 import type { Paginated } from "./types";
 
 export type EquipementEtat = "disponible" | "reserve" | "en_mission" | "en_maintenance" | "hors_service";
@@ -117,6 +117,16 @@ export interface EquipementHistory {
   transferts: ApiTransfert[];
 }
 
+/** Toutes les pages d'une liste ; un refus d'accès (403/404) donne une liste vide, toute autre erreur remonte à l'écran. */
+async function listAll<T>(url: string, params: Record<string, unknown> = {}): Promise<T[]> {
+  try {
+    return await fetchAll<T>(url, params);
+  } catch (e) {
+    if (e instanceof ApiError && (e.status === 403 || e.status === 404)) return [];
+    throw e;
+  }
+}
+
 export const materielApi = {
   // --- ÉQUIPEMENTS ---
   equipements: async (params?: { page?: number; search?: string; etat?: string; statut?: string; site?: string; categorie?: string }) => {
@@ -136,22 +146,14 @@ export const materielApi = {
     }
   },
 
-  all: async (params?: { site?: string; search?: string; categorie?: string; etat?: string }) => {
-    try {
-      const { data } = await api.get<Paginated<ApiEquipement>>("/materiel_et_logistique/equipements", {
-        params: {
-          page: 1,
-          site: params?.site || undefined,
-          search: params?.search || undefined,
-          categorie: params?.categorie || undefined,
-          etat: params?.etat || undefined,
-        },
-      });
-      return data.results;
-    } catch {
-      return [];
-    }
-  },
+  /** Tout le parc : l'API pagine par 20, on suit toutes les pages (compteurs, filtres et tableaux de bord exacts). */
+  all: (params?: { site?: string; search?: string; categorie?: string; etat?: string }) =>
+    listAll<ApiEquipement>("/materiel_et_logistique/equipements", {
+      site: params?.site || undefined,
+      search: params?.search || undefined,
+      categorie: params?.categorie || undefined,
+      etat: params?.etat || undefined,
+    }),
 
   disponibles: async (params?: { site?: string; categorie?: string }) => {
     try {
@@ -218,14 +220,7 @@ export const materielApi = {
   },
 
   // --- CATÉGORIES ---
-  categories: async () => {
-    try {
-      const { data } = await api.get<Paginated<CategorieEquipement>>("/materiel_et_logistique/categories/");
-      return data.results;
-    } catch {
-      return [];
-    }
-  },
+  categories: () => listAll<CategorieEquipement>("/materiel_et_logistique/categories"),
 
   createCategory: async (payload: { nom: string; description?: string; icone?: string; couleur?: string; ordre?: number }) => {
     const { data } = await api.post<CategorieEquipement>("/materiel_et_logistique/categories/", payload);
@@ -249,6 +244,9 @@ export const materielApi = {
       return null;
     }
   },
+
+  /** Toutes les réservations (filtrées côté interface : un compteur ne doit pas dépendre de la 1re page). */
+  allReservations: () => listAll<ApiReservation>("/materiel_et_logistique/reservations"),
 
   myReservations: async () => {
     try {
@@ -311,6 +309,9 @@ export const materielApi = {
       return null;
     }
   },
+
+  /** Toutes les maintenances. */
+  allMaintenances: () => listAll<ApiMaintenance>("/materiel_et_logistique/maintenances"),
 
   createMaintenance: async (payload: {
     equipement: string;

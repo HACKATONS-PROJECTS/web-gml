@@ -31,6 +31,7 @@ import { fmtDate } from "@/lib/format";
 import { fmtMissionTime, MISSION_STATUS, PRESTATIONS } from "@/lib/missions";
 import { can } from "@/lib/permissions";
 import { useDeleteMission, useFieldMissions, useMe, useSites, useUpdateMissionStatus } from "@/lib/queries";
+import { TablePager, usePaged } from "@/components/TablePager";
 
 export default function MissionsManager() {
   const { data: me } = useMe();
@@ -96,6 +97,7 @@ export default function MissionsManager() {
       return true;
     });
   }, [missions, statutFilter, siteFilter, geoFilter, search]);
+  const missPaged = usePaged(filtered, `${search}`);
 
   return (
     <div className="space-y-6">
@@ -174,7 +176,7 @@ export default function MissionsManager() {
             </select>
 
             {can(me, "missions.create") && (
-              <button data-dokotia="nouvelle-mission"
+              <button data-gmlia="nouvelle-mission"
                 type="button"
                 onClick={() => setModalOpen(true)}
                 className="btn !w-auto"
@@ -188,6 +190,7 @@ export default function MissionsManager() {
         {/* ── Tableau des missions ── */}
         <QueryBoundary query={missionsQ}>
           {() => (
+            <>
             <div className="overflow-x-auto rounded-xl border border-line">
               <table className="w-full text-left text-sm text-ink">
                 <thead className="border-b border-line bg-paper/60 text-xs font-semibold uppercase tracking-wider text-soft">
@@ -210,7 +213,7 @@ export default function MissionsManager() {
                       </td>
                     </tr>
                   ) : (
-                    filtered.map((m) => {
+                    missPaged.pageItems.map((m) => {
                       const st = MISSION_STATUS[m.statut as MissionStatut] ?? MISSION_STATUS.a_venir;
                       const prest = PRESTATIONS[m.type_prestation] ?? m.type_prestation;
                       const hasGeo = Boolean(
@@ -321,6 +324,8 @@ export default function MissionsManager() {
                 </tbody>
               </table>
             </div>
+            <TablePager page={missPaged.page} pages={missPaged.pages} total={missPaged.total} onChange={missPaged.setPage} />
+            </>
           )}
         </QueryBoundary>
       </div>

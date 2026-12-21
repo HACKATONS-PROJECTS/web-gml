@@ -3,14 +3,15 @@ import { useState } from "react";
 import { Plus, Search, X } from "lucide-react";
 import PageHeader from "@/components/PageHeader";
 import QueryBoundary from "@/components/QueryBoundary";
-import type { PublicationType } from "@/lib/api/social";
+import type { PublicationItem, PublicationType } from "@/lib/api/social";
 import { can } from "@/lib/permissions";
 import { PUBLICATION_TYPES, TYPE_ORDER } from "@/lib/publications";
-import { useMe, usePublications } from "@/lib/queries";
+import { useMe, useAllPublications } from "@/lib/queries";
 import { useDebounced } from "@/lib/useDebounced";
 import { useTranslation } from "@/lib/i18n";
 import PublicationCard from "./PublicationCard";
 import PublishModal from "./PublishModal";
+import { TablePager, usePaged } from "@/components/TablePager";
 
 type Tab = PublicationType | "" | "brouillon";
 
@@ -26,7 +27,7 @@ export default function PublicationFeed() {
   const q = useDebounced(search.trim());
 
   const drafts = tab === "brouillon";
-  const list = usePublications({ type: drafts ? "" : tab, statut: drafts ? "brouillon" : "publiee", search: q || undefined });
+  const list = useAllPublications({ type: drafts ? "" : tab, statut: drafts ? "brouillon" : "publiee", search: q || undefined });
 
   const tabs: { id: Tab; label: string }[] = [
     { id: "", label: t("news.all", "Tout") },
@@ -43,7 +44,7 @@ export default function PublicationFeed() {
         description={t("news.description", "Les consignes, annonces et mots de la Direction, datés et signés, consultables à tout moment.")}
       >
         {canWrite && (
-          <button data-dokotia="publier" type="button" className="btn" onClick={() => setPublishing(true)}>
+          <button data-gmlia="publier" type="button" className="btn" onClick={() => setPublishing(true)}>
             <Plus size={17} strokeWidth={2.2} aria-hidden /> {t("news.publish", "Publier")}
           </button>
         )}
@@ -97,39 +98,47 @@ export default function PublicationFeed() {
 
         {/* ── Fil ── */}
         <QueryBoundary query={list}>
-          {(page) => {
-            const items = unreadOnly ? page.results.filter((p) => p.lecture_info?.lue === false) : page.results;
-            const toConfirm = page.results.filter((p) => p.confirmation_lecture_requise && !p.lecture_info?.confirmee).length;
-            if (!items.length) {
-              return (
-                <div className="card py-12 text-center">
-                  <p className="font-medium text-ink">{drafts ? t("news.feed.noDrafts") : q ? t("news.feed.noResultsFor", { q }) : t("news.feed.emptyCategory")}</p>
-                  <p className="mt-1 text-sm text-soft">{unreadOnly ? t("news.feed.allRead") : t("news.feed.willAppear")}</p>
-                </div>
-              );
-            }
-            return (
-              <div className="space-y-3">
-                {toConfirm > 0 && !drafts && (
-                  <p className="rounded-xl bg-amber-50 px-4 py-3 text-[15px] text-accent-dark ring-1 ring-amber-200">
-                    {toConfirm > 1
-                      ? t("notices.news.confirmNoticePlural", { count: toConfirm }, `${toConfirm} consignes demandent une confirmation de lecture.`)
-                      : t("notices.news.confirmNoticeSingular", { count: toConfirm }, `${toConfirm} consigne demande une confirmation de lecture.`)}
-                  </p>
-                )}
-                {items.map((p) => (
-                  <PublicationCard key={p.id_publication} p={p} />
-                ))}
-                <p className="pt-1 text-center text-sm text-soft">
-                  {page.count} publication{page.count > 1 ? "s" : ""}
-                </p>
-              </div>
-            );
-          }}
+          {(all) => (
+            <Feed all={all} unreadOnly={unreadOnly} drafts={drafts} q={q} resetKey={`${tab}|${q}|${unreadOnly}`} />
+          )}
         </QueryBoundary>
       </div>
 
       {canWrite && <PublishModal open={publishing} onClose={() => setPublishing(false)} canPublish={can(me, "social.publish")} canPin={can(me, "social.pin")} />}
+    </div>
+  );
+}
+
+/** Fil des publications : filtre « non lues » et compteurs sur l'ensemble des résultats, affichage paginé. */
+function Feed({ all, unreadOnly, drafts, q, resetKey }: { all: PublicationItem[]; unreadOnly: boolean; drafts: boolean; q: string; resetKey: string }) {
+  const { t } = useTranslation();
+  const filtered = unreadOnly ? all.filter((p) => p.lecture_info?.lue === false) : all;
+  const toConfirm = all.filter((p) => p.confirmation_lecture_requise && !p.lecture_info?.confirmee).length;
+  const paged = usePaged(filtered, resetKey);
+  if (!filtered.length) {
+    return (
+      <div className="card py-12 text-center">
+        <p className="font-medium text-ink">{drafts ? t("news.feed.noDrafts") : q ? t("news.feed.noResultsFor", { q }) : t("news.feed.emptyC")}</p>
+        <p className="mt-1 text-sm text-soft">{unreadOnly ? t("news.feed.allRead") : t("news.feed.willAppear")}</p>
+      </div>
+    );
+  }
+  return (
+    <div className="space-y-3">
+      {toConfirm > 0 && !drafts && (
+        <p className="rounded-xl bg-amber-50 px-4 py-3 text-[15px] text-accent-dark ring-1 ring-amber-200">
+          {toConfirm > 1
+            ? t("notices.news.confirmNoticePlural", { count: toConfirm }, `${toConfirm} consignes demandent une confirmation de lecture.`)
+            : t("notices.news.confirmNoticeSingular", { count: toConfirm }, `${toConfirm} consigne demande une confirmation de lecture.`)}
+        </p>
+      )}
+      {paged.pageItems.map((p) => (
+        <PublicationCard key={p.id_publication} p={p} />
+      ))}
+      <TablePager page={paged.page} pages={paged.pages} total={paged.total} onChange={paged.setPage} className="card !py-3" />
+      <p className="pt-1 text-center text-sm text-soft">
+        {filtered.length} publication{filtered.length > 1 ? "s" : ""}
+      </p>
     </div>
   );
 }

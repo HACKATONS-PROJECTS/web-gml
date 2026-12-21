@@ -207,7 +207,7 @@ export function conversationTitle(c: ApiConversation, myName?: string): string {
 
 async function fetchAll<T>(url: string, params: Record<string, unknown> = {}): Promise<T[]> {
   const out: T[] = [];
-  for (let page = 1; page <= 20; page++) {
+  for (let page = 1; page <= 500; page++) {
     const { data } = await api.get<Paginated<T>>(url, { params: { ...params, page } });
     out.push(...data.results);
     if (!data.next) break;
