@@ -12,7 +12,6 @@ import { useSidebar } from "@/lib/useSidebar";
 import { useConversations } from "@/lib/useDiscussions";
 import { useTranslation } from "@/lib/i18n";
 import Logo from "./Logo";
-import DecoArches from "./DecoArches";
 
 export default function Sidebar() {
   const pathname = usePathname();
@@ -120,8 +119,6 @@ export default function Sidebar() {
           lg:sticky lg:top-0 lg:z-30 lg:h-screen lg:translate-x-0
           ${isExpanded ? "lg:w-68" : "lg:w-[4.5rem] lg:px-2"}`}
       >
-        <DecoArches className="-bottom-4 -left-8 -z-10 w-[280px] opacity-[0.22]" />
-
         {/* ── En-tête : logo + réduire (bureau) ou fermer (mobile) ── */}
         <div className={`flex shrink-0 items-center justify-between px-1 pb-4 ${isExpanded ? "" : "lg:flex-col lg:gap-3"}`}>
           {isExpanded ? (

@@ -3,7 +3,6 @@ import { tr } from "@/lib/i18n-core";
 import { AlertCircle, RefreshCw } from "lucide-react";
 import type { UseQueryResult } from "@tanstack/react-query";
 import { getErrorMessage } from "@/lib/api/client";
-import DecoArches from "./DecoArches";
 
 /** Gère les trois états d'une requête (chargement avec squelette, erreur avec « Réessayer », liste vide) ; sinon affiche les données. */
 export default function QueryBoundary<T>({ query, children, empty }: { query: UseQueryResult<T>; children: (data: T) => React.ReactNode; empty?: string }) {
@@ -27,9 +26,8 @@ export default function QueryBoundary<T>({ query, children, empty }: { query: Us
   }
   if (empty && Array.isArray(query.data) && query.data.length === 0)
     return (
-      <div className="relative isolate py-8 text-center">
-        <DecoArches className="left-1/2 top-2 -z-10 w-32 -translate-x-1/2 opacity-[0.16]" />
-        <p className="pt-12 text-sm text-soft">{empty}</p>
+      <div className="py-8 text-center">
+        <p className="text-sm text-soft">{empty}</p>
       </div>
     );
   return <>{children(query.data)}</>;

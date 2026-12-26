@@ -11,7 +11,11 @@ import QueryBoundary from "@/components/QueryBoundary";
 import TableActionsMenu from "@/components/TableActionsMenu";
 import { TablePager, usePaged } from "@/components/TablePager";
 import { getErrorMessage } from "@/lib/api/client";
-import type { UserListItem, UserStatut } from "@/lib/api/types";
+import { getLocale, type Locale } from "@/lib/i18n-core";
+import type {
+  UserEditInput, UserGroupeSanguin, UserListItem, UserSexe, UserStatut,
+  UserStatutMatrimonial, UserTailleVetement, UserTypeContrat,
+} from "@/lib/api/types";
 import { fmtDate } from "@/lib/format";
 import { can } from "@/lib/permissions";
 import {
@@ -39,6 +43,23 @@ const STATUT: Record<UserStatut, { label: string; cls: string }> = {
 
 const labelCls = "mb-1 block text-[13px] font-semibold text-ink";
 const Err = ({ msg }: { msg: string }) => (msg ? <div role="alert" className="border border-red-300 bg-red-50 p-3 text-sm text-red-700 rounded-lg">{msg}</div> : null);
+
+function getNationalityOptions(locale: Locale, selectedValue: string) {
+  const alphabet = Array.from({ length: 26 }, (_, index) => String.fromCharCode(65 + index));
+  const localizedNames = new Intl.DisplayNames([locale], { type: "region" });
+  const storedNames = new Intl.DisplayNames(["fr"], { type: "region" });
+  const options = alphabet.flatMap((first) => alphabet.flatMap((second) => {
+    const code = first + second;
+    const value = storedNames.of(code);
+    const label = localizedNames.of(code);
+    return value && label && value !== code && label !== code ? [{ value, label }] : [];
+  }));
+
+  if (selectedValue && !options.some((option) => option.value === selectedValue)) {
+    options.push({ value: selectedValue, label: selectedValue });
+  }
+  return options.sort((a, b) => a.label.localeCompare(b.label, locale));
+}
 
 export default function UsersManager() {
   const { data: me } = useMe();
@@ -376,7 +397,7 @@ function CreateForm({
   onSubmit: (formData: FormData, roles: string[], password: string, person: Person) => void;
   onCancel: () => void;
 }) {
-  const [step, setStep] = useState<1 | 2 | 3>(1);
+  const [step, setStep] = useState<1 | 2 | 3 | 4>(1);
   const [localErr, setLocalErr] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
@@ -388,22 +409,45 @@ function CreateForm({
   const [prenom, setPrenom] = useState("");
   const [nom, setNom] = useState("");
   const [email, setEmail] = useState("");
-  const [sexe, setSexe] = useState<"" | "M" | "F" | "A">("");
+  const [sexe, setSexe] = useState<UserSexe>("");
   const [dateNaissance, setDateNaissance] = useState("");
+  const [nationalite, setNationalite] = useState("");
   const [password, setPassword] = useState("");
   const [passwordConfirm, setPasswordConfirm] = useState("");
+  const locale = getLocale();
+  const nationalityOptions = useMemo(
+    () => getNationalityOptions(locale, nationalite),
+    [locale, nationalite],
+  );
 
-  // Étape 2 : Coordonnées & Affectation
+  // Étape 2 : Situation personnelle, santé & sécurité
+  const [statutMatrimonial, setStatutMatrimonial] = useState<UserStatutMatrimonial>("non_renseigne");
+  const [nombreEnfants, setNombreEnfants] = useState("");
+  const [groupeSanguin, setGroupeSanguin] = useState<UserGroupeSanguin>("inconnu");
+  const [allergiesConditions, setAllergiesConditions] = useState("");
+  const [contactUrgenceNom, setContactUrgenceNom] = useState("");
+  const [contactUrgenceRelation, setContactUrgenceRelation] = useState("");
+  const [contactUrgenceTelephone, setContactUrgenceTelephone] = useState("");
+  const [adresseComplete, setAdresseComplete] = useState("");
+  const [tailleVetement, setTailleVetement] = useState<UserTailleVetement>("non_renseigne");
+
+  // Étape 3 : Poste, contrat & affectation
   const [fonction, setFonction] = useState("");
   const [telephone, setTelephone] = useState("");
   const [statut, setStatut] = useState<UserStatut>("actif");
+  const [numeroCnps, setNumeroCnps] = useState("");
+  const [dateEmbauche, setDateEmbauche] = useState("");
+  const [typeContrat, setTypeContrat] = useState<UserTypeContrat>("non_renseigne");
+  const [dateFinContrat, setDateFinContrat] = useState("");
   const [superieur, setSuperieur] = useState("");
   const [site, setSite] = useState("");
   const [departement, setDepartement] = useState("");
   const sitesQ = useSites();
   const deptsQ = useDepartements();
 
-  // Étape 3 : Profil & Rôles
+  // Étape 4 : Profil & Rôles
+  const [formationDiplomes, setFormationDiplomes] = useState("");
+  const [languesParlees, setLanguesParlees] = useState("");
   const [competences, setCompetences] = useState("");
   const [bio, setBio] = useState("");
   const [roles, setRoles] = useState<string[]>([]);
@@ -465,12 +509,22 @@ function CreateForm({
   function handleNextToStep3(e: React.FormEvent) {
     e.preventDefault();
     setLocalErr("");
+    if (nombreEnfants && (!Number.isInteger(Number(nombreEnfants)) || Number(nombreEnfants) < 0)) {
+      setLocalErr(tr("admin.users.nombreEnfantsInvalide"));
+      return;
+    }
     setStep(3);
+  }
+
+  function handleNextToStep4(e: React.FormEvent) {
+    e.preventDefault();
+    setLocalErr("");
+    setStep(4);
   }
 
   function handleFinalSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (step !== 3) return;
+    if (step !== 4) return;
     setLocalErr("");
 
     const fd = new FormData();
@@ -482,12 +536,28 @@ function CreateForm({
 
     if (sexe) fd.append("sexe", sexe);
     if (dateNaissance) fd.append("date_de_naissance", dateNaissance);
+    if (nationalite.trim()) fd.append("nationalite", nationalite.trim());
+    fd.append("statut_matrimonial", statutMatrimonial);
+    if (nombreEnfants) fd.append("nombre_enfants", nombreEnfants);
+    fd.append("groupe_sanguin", groupeSanguin);
+    if (allergiesConditions.trim()) fd.append("allergies_conditions", allergiesConditions.trim());
+    if (contactUrgenceNom.trim()) fd.append("contact_urgence_nom", contactUrgenceNom.trim());
+    if (contactUrgenceRelation.trim()) fd.append("contact_urgence_relation", contactUrgenceRelation.trim());
+    if (contactUrgenceTelephone.trim()) fd.append("contact_urgence_telephone", contactUrgenceTelephone.trim());
+    if (adresseComplete.trim()) fd.append("adresse_complete", adresseComplete.trim());
+    fd.append("taille_vetement", tailleVetement);
     if (fonction.trim()) fd.append("fonction", fonction.trim());
     if (telephone.trim()) fd.append("numero_de_telephone", telephone.trim());
     if (statut) fd.append("statut", statut);
+    if (numeroCnps.trim()) fd.append("numero_cnps", numeroCnps.trim());
+    if (dateEmbauche) fd.append("date_embauche", dateEmbauche);
+    fd.append("type_contrat", typeContrat);
+    if (dateFinContrat) fd.append("date_fin_contrat", dateFinContrat);
     if (site) fd.append("site", site);
     if (departement) fd.append("departement", departement);
     if (superieur) fd.append("superieur", superieur);
+    if (formationDiplomes.trim()) fd.append("formation_diplomes", formationDiplomes.trim());
+    if (languesParlees.trim()) fd.append("langues_parlees", languesParlees.trim());
     if (competences.trim()) fd.append("competences", competences.trim());
     if (bio.trim()) fd.append("bio", bio.trim());
     if (photoFile) fd.append("photo_profil", photoFile);
@@ -504,16 +574,19 @@ function CreateForm({
             {tr("admin.users.n1IdentiteMotPasse")}
           </span>
           <span className={step === 2 ? "font-semibold text-ink" : step > 2 ? "text-emerald-700 font-medium" : "text-soft"}>
-            {tr("admin.users.n2OrganisationStatut")}
+            {tr("admin.users.n2InfosPersonnelles")}
           </span>
-          <span className={step === 3 ? "font-semibold text-ink" : "text-soft"}>
-            {tr("admin.users.n3ProfilRoles")}
+          <span className={step === 3 ? "font-semibold text-ink" : step > 3 ? "text-emerald-700 font-medium" : "text-soft"}>
+            {tr("admin.users.n3PosteOrganisation")}
+          </span>
+          <span className={step === 4 ? "font-semibold text-ink" : "text-soft"}>
+            {tr("admin.users.n4ProfilRoles")}
           </span>
         </div>
         <div className="h-1.5 w-full bg-line rounded-full overflow-hidden">
           <div
             className="h-full bg-accent transition-all duration-300"
-            style={{ width: step === 1 ? "33.3%" : step === 2 ? "66.6%" : "100%" }}
+            style={{ width: `${step * 25}%` }}
           />
         </div>
       </div>
@@ -552,6 +625,18 @@ function CreateForm({
               <label htmlFor="date_naissance" className={labelCls}>{tr("admin.users.dateNaissance")}</label>
               <input id="date_naissance" type="date" value={dateNaissance} onChange={(e) => setDateNaissance(e.target.value)} className="field" />
             </div>
+          </div>
+          <div>
+            <SearchableSelect
+              id="nationalite"
+              label={tr("admin.users.nationalite")}
+              options={nationalityOptions}
+              value={nationalite}
+              onChange={setNationalite}
+              placeholder={tr("admin.users.selectionnerNationalite")}
+              searchPlaceholder={tr("admin.users.rechercherNationalite")}
+              clearable
+            />
           </div>
 
           <div className="rounded-lg border border-accent/40 bg-accent/5 p-3.5 space-y-3">
@@ -615,7 +700,7 @@ function CreateForm({
 
           <div className="flex justify-end gap-2 pt-2 border-t border-line">
             <button type="button" className="btn-ghost !w-auto" onClick={onCancel}>{tr("admin.users.annuler")}</button>
-            <button key="btn-create-step-1" type="button" onClick={handleNextToStep2} className="btn !w-auto">{tr("admin.users.continuerVersOrganisation")}</button>
+            <button key="btn-create-step-1" type="button" onClick={handleNextToStep2} className="btn !w-auto">{tr("admin.users.continuerVersInfosPersonnelles")}</button>
           </div>
         </form>
       )}
@@ -624,12 +709,111 @@ function CreateForm({
         <form key="create-user-form-2" onSubmit={handleNextToStep3} noValidate className="flex flex-col gap-3.5">
           <div className="grid gap-3.5 sm:grid-cols-2">
             <div>
+              <label htmlFor="statut_matrimonial" className={labelCls}>{tr("admin.users.statutMatrimonial")}</label>
+              <select id="statut_matrimonial" value={statutMatrimonial} onChange={(e) => setStatutMatrimonial(e.target.value as UserStatutMatrimonial)} className="field">
+                <option value="non_renseigne">{tr("admin.users.nonRenseigne")}</option>
+                <option value="celibataire">{tr("admin.users.celibataire")}</option>
+                <option value="marie">{tr("admin.users.marie")}</option>
+                <option value="divorce">{tr("admin.users.divorce")}</option>
+                <option value="veuf">{tr("admin.users.veuf")}</option>
+                <option value="union_libre">{tr("admin.users.unionLibre")}</option>
+              </select>
+            </div>
+            <div>
+              <label htmlFor="nombre_enfants" className={labelCls}>{tr("admin.users.nombreEnfants")}</label>
+              <input id="nombre_enfants" type="number" min="0" step="1" value={nombreEnfants} onChange={(e) => setNombreEnfants(e.target.value)} className="field" />
+            </div>
+            <div>
+              <label htmlFor="groupe_sanguin" className={labelCls}>{tr("admin.users.groupeSanguin")}</label>
+              <select id="groupe_sanguin" value={groupeSanguin} onChange={(e) => setGroupeSanguin(e.target.value as UserGroupeSanguin)} className="field">
+                <option value="inconnu">{tr("admin.users.inconnu")}</option>
+                {(["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"] as const).map((group) => (
+                  <option key={group} value={group}>{group}</option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label htmlFor="taille_vetement" className={labelCls}>{tr("admin.users.tailleVetement")}</label>
+              <select id="taille_vetement" value={tailleVetement} onChange={(e) => setTailleVetement(e.target.value as UserTailleVetement)} className="field">
+                <option value="non_renseigne">{tr("admin.users.nonRenseigne")}</option>
+                {(["XS", "S", "M", "L", "XL", "XXL"] as const).map((size) => (
+                  <option key={size} value={size}>{size}</option>
+                ))}
+              </select>
+            </div>
+          </div>
+
+          <div className="grid gap-3.5 sm:grid-cols-2">
+            <div>
+              <label htmlFor="contact_urgence_nom" className={labelCls}>{tr("admin.users.contactUrgenceNom")}</label>
+              <input id="contact_urgence_nom" value={contactUrgenceNom} onChange={(e) => setContactUrgenceNom(e.target.value)} className="field" />
+            </div>
+            <div>
+              <label htmlFor="contact_urgence_relation" className={labelCls}>{tr("admin.users.contactUrgenceLien")}</label>
+              <input id="contact_urgence_relation" value={contactUrgenceRelation} onChange={(e) => setContactUrgenceRelation(e.target.value)} className="field" />
+            </div>
+            <div>
+              <label htmlFor="contact_urgence_telephone" className={labelCls}>{tr("admin.users.contactUrgenceTelephone")}</label>
+              <input id="contact_urgence_telephone" type="tel" value={contactUrgenceTelephone} onChange={(e) => setContactUrgenceTelephone(e.target.value)} className="field" />
+            </div>
+            <div>
+              <label htmlFor="adresse_complete" className={labelCls}>{tr("admin.users.adresseComplete")}</label>
+              <textarea id="adresse_complete" value={adresseComplete} onChange={(e) => setAdresseComplete(e.target.value)} rows={2} className="field resize-none" />
+            </div>
+          </div>
+
+          <div>
+            <label htmlFor="allergies_conditions" className={labelCls}>{tr("admin.users.allergiesConditions")}</label>
+            <textarea id="allergies_conditions" value={allergiesConditions} onChange={(e) => setAllergiesConditions(e.target.value)} rows={2} className="field resize-none" />
+          </div>
+
+          <div className="flex justify-between gap-2 pt-2 border-t border-line">
+            <button type="button" className="btn-ghost !w-auto" onClick={() => setStep(1)}>{tr("admin.users.retourIdentite")}</button>
+            <div className="flex gap-2">
+              <button type="button" className="btn-ghost !w-auto" onClick={onCancel}>{tr("admin.users.annuler")}</button>
+              <button type="submit" className="btn !w-auto">{tr("admin.users.continuerVersPoste")}</button>
+            </div>
+          </div>
+        </form>
+      )}
+
+      {step === 3 && (
+        <form key="create-user-form-3" onSubmit={handleNextToStep4} noValidate className="flex flex-col gap-3.5">
+          <div className="grid gap-3.5 sm:grid-cols-2">
+            <div>
               <label htmlFor="fonction" className={labelCls}>{tr("admin.users.fonctionIntitulePoste")}</label>
               <input id="fonction" value={fonction} onChange={(e) => setFonction(e.target.value)} className="field" placeholder={tr("admin.users.exChefProjetDeveloppeur")} />
             </div>
             <div>
               <label htmlFor="telephone" className={labelCls}>{tr("admin.users.numeroTelephone")}</label>
               <input id="telephone" type="tel" value={telephone} onChange={(e) => setTelephone(e.target.value)} className="field" placeholder="ex: +237 695 12 34 56" />
+            </div>
+          </div>
+
+          <div className="grid gap-3.5 sm:grid-cols-2">
+            <div>
+              <label htmlFor="numero_cnps" className={labelCls}>{tr("admin.users.numeroCnps")}</label>
+              <input id="numero_cnps" value={numeroCnps} onChange={(e) => setNumeroCnps(e.target.value)} className="field" />
+            </div>
+            <div>
+              <label htmlFor="type_contrat" className={labelCls}>{tr("admin.users.typeContrat")}</label>
+              <select id="type_contrat" value={typeContrat} onChange={(e) => setTypeContrat(e.target.value as UserTypeContrat)} className="field">
+                <option value="non_renseigne">{tr("admin.users.nonRenseigne")}</option>
+                <option value="cdi">CDI</option>
+                <option value="cdd">CDD</option>
+                <option value="stage">{tr("admin.users.stage")}</option>
+                <option value="freelance">{tr("admin.users.freelance")}</option>
+                <option value="interim">{tr("admin.users.interim")}</option>
+                <option value="apprentissage">{tr("admin.users.apprentissage")}</option>
+              </select>
+            </div>
+            <div>
+              <label htmlFor="date_embauche" className={labelCls}>{tr("admin.users.dateEmbauche")}</label>
+              <input id="date_embauche" type="date" value={dateEmbauche} onChange={(e) => setDateEmbauche(e.target.value)} className="field" />
+            </div>
+            <div>
+              <label htmlFor="date_fin_contrat" className={labelCls}>{tr("admin.users.dateFinContrat")}</label>
+              <input id="date_fin_contrat" type="date" value={dateFinContrat} onChange={(e) => setDateFinContrat(e.target.value)} className="field" />
             </div>
           </div>
 
@@ -711,17 +895,28 @@ function CreateForm({
           </div>
 
           <div className="flex justify-between gap-2 pt-2 border-t border-line">
-            <button type="button" className="btn-ghost !w-auto" onClick={() => setStep(1)}>{tr("admin.users.retourIdentite")}</button>
+            <button type="button" className="btn-ghost !w-auto" onClick={() => setStep(2)}>{tr("admin.users.retourInfosPersonnelles")}</button>
             <div className="flex gap-2">
               <button type="button" className="btn-ghost !w-auto" onClick={onCancel}>{tr("admin.users.annuler")}</button>
-              <button key="btn-create-step-2" type="button" onClick={handleNextToStep3} className="btn !w-auto">{tr("admin.users.continuerVersProfil")}</button>
+              <button key="btn-create-step-3" type="button" onClick={() => setStep(4)} className="btn !w-auto">{tr("admin.users.continuerVersProfil")}</button>
             </div>
           </div>
         </form>
       )}
 
-      {step === 3 && (
-        <form key="create-user-form-3" onSubmit={handleFinalSubmit} noValidate className="flex flex-col gap-3.5">
+      {step === 4 && (
+        <form key="create-user-form-4" onSubmit={handleFinalSubmit} noValidate className="flex flex-col gap-3.5">
+          <div className="grid gap-3.5 sm:grid-cols-2">
+            <div>
+              <label htmlFor="formation_diplomes" className={labelCls}>{tr("admin.users.formationDiplomes")}</label>
+              <textarea id="formation_diplomes" value={formationDiplomes} onChange={(e) => setFormationDiplomes(e.target.value)} rows={2} className="field resize-none" />
+            </div>
+            <div>
+              <label htmlFor="langues_parlees" className={labelCls}>{tr("admin.users.languesParlees")}</label>
+              <input id="langues_parlees" value={languesParlees} onChange={(e) => setLanguesParlees(e.target.value)} className="field" placeholder={tr("admin.users.exLanguesParlees")} />
+            </div>
+          </div>
+
           <div>
             <label htmlFor="competences" className={labelCls}>{tr("admin.users.competences")}</label>
             <textarea
@@ -789,7 +984,7 @@ function CreateForm({
           )}
 
           <div className="flex justify-between gap-2 pt-2 border-t border-line">
-            <button type="button" className="btn-ghost !w-auto" onClick={() => setStep(2)}>{tr("admin.users.retourOrganisation")}</button>
+            <button type="button" className="btn-ghost !w-auto" onClick={() => setStep(3)}>{tr("admin.users.retourPoste")}</button>
             <div className="flex gap-2">
               <button type="button" className="btn-ghost !w-auto" onClick={onCancel}>{tr("admin.users.annuler")}</button>
               <button type="submit" className="btn !w-auto" disabled={pending}>
@@ -804,7 +999,7 @@ function CreateForm({
 }
 
 // ============================================================
-// MODIFICATION D'UTILISATEUR (FORMULAIRE EN 2 ÉTAPES)
+// MODIFICATION D'UTILISATEUR (FORMULAIRE EN 4 ÉTAPES)
 // ============================================================
 function EditPanel({
   id,
@@ -816,13 +1011,13 @@ function EditPanel({
   id: string;
   pending: boolean;
   error: string;
-  onSubmit: (formData: FormData) => void;
+  onSubmit: (formData: UserEditInput | FormData) => void;
   onCancel: () => void;
 }) {
   const q = useUserDetail(id);
   const directoryQ = useDirectory();
 
-  const [step, setStep] = useState<1 | 2>(1);
+  const [step, setStep] = useState<1 | 2 | 3 | 4>(1);
   const [localErr, setLocalErr] = useState("");
 
   // Champs modifiables
@@ -831,9 +1026,23 @@ function EditPanel({
   const [email, setEmail] = useState("");
   const [sexe, setSexe] = useState<"" | "M" | "F" | "A">("");
   const [dateNaissance, setDateNaissance] = useState("");
+  const [nationalite, setNationalite] = useState("");
   const [telephone, setTelephone] = useState("");
+  const [statutMatrimonial, setStatutMatrimonial] = useState<UserStatutMatrimonial>("non_renseigne");
+  const [nombreEnfants, setNombreEnfants] = useState("");
+  const [groupeSanguin, setGroupeSanguin] = useState<UserGroupeSanguin>("inconnu");
+  const [allergiesConditions, setAllergiesConditions] = useState("");
+  const [contactUrgenceNom, setContactUrgenceNom] = useState("");
+  const [contactUrgenceRelation, setContactUrgenceRelation] = useState("");
+  const [contactUrgenceTelephone, setContactUrgenceTelephone] = useState("");
+  const [adresseComplete, setAdresseComplete] = useState("");
+  const [tailleVetement, setTailleVetement] = useState<UserTailleVetement>("non_renseigne");
   const [fonction, setFonction] = useState("");
   const [statut, setStatut] = useState<UserStatut>("actif");
+  const [numeroCnps, setNumeroCnps] = useState("");
+  const [dateEmbauche, setDateEmbauche] = useState("");
+  const [typeContrat, setTypeContrat] = useState<UserTypeContrat>("non_renseigne");
+  const [dateFinContrat, setDateFinContrat] = useState("");
   const [superieur, setSuperieur] = useState("");
   const [site, setSite] = useState("");
   const [departement, setDepartement] = useState("");
@@ -841,10 +1050,17 @@ function EditPanel({
   const deptsQ = useDepartements();
   const [competences, setCompetences] = useState("");
   const [bio, setBio] = useState("");
+  const [formationDiplomes, setFormationDiplomes] = useState("");
+  const [languesParlees, setLanguesParlees] = useState("");
   const [photoFile, setPhotoFile] = useState<File | null>(null);
   const [photoPreview, setPhotoPreview] = useState<string | null>(null);
   const [initialized, setInitialized] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const locale = getLocale();
+  const nationalityOptions = useMemo(
+    () => getNationalityOptions(locale, nationalite),
+    [locale, nationalite],
+  );
 
   // Initialisation à partir des données chargées
   if (q.data && !initialized) {
@@ -854,14 +1070,30 @@ function EditPanel({
     setEmail(u.email || "");
     setSexe(u.sexe || "");
     setDateNaissance(u.date_de_naissance || "");
+    setNationalite(u.nationalite || "");
     setTelephone(u.numero_de_telephone || "");
+    setStatutMatrimonial(u.statut_matrimonial || "non_renseigne");
+    setNombreEnfants(u.nombre_enfants != null ? String(u.nombre_enfants) : "");
+    setGroupeSanguin(u.groupe_sanguin || "inconnu");
+    setAllergiesConditions(u.allergies_conditions || "");
+    setContactUrgenceNom(u.contact_urgence_nom || "");
+    setContactUrgenceRelation(u.contact_urgence_relation || "");
+    setContactUrgenceTelephone(u.contact_urgence_telephone || "");
+    setAdresseComplete(u.adresse_complete || "");
+    setTailleVetement(u.taille_vetement || "non_renseigne");
     setFonction(u.fonction || "");
     setStatut(u.statut || "actif");
+    setNumeroCnps(u.numero_cnps || "");
+    setDateEmbauche(u.date_embauche || "");
+    setTypeContrat(u.type_contrat || "non_renseigne");
+    setDateFinContrat(u.date_fin_contrat || "");
     setSuperieur(u.superieur || "");
     setSite(u.site_id || u.sites_ids?.[0] || "");
     setDepartement(u.departement_id || u.departements_ids?.[0] || "");
     setCompetences(u.competences || "");
     setBio(u.bio || "");
+    setFormationDiplomes(u.formation_diplomes || "");
+    setLanguesParlees(u.langues_parlees || "");
     if (u.photo_profil) setPhotoPreview(u.photo_profil);
     setInitialized(true);
   }
@@ -899,32 +1131,72 @@ function EditPanel({
     }
   }
 
+  function handleNextToStep3(e: React.FormEvent) {
+    e.preventDefault();
+    if (nombreEnfants && (!Number.isInteger(Number(nombreEnfants)) || Number(nombreEnfants) < 0)) {
+      setLocalErr(tr("admin.users.nombreEnfantsInvalide"));
+      return;
+    }
+    setLocalErr("");
+    setStep(3);
+  }
+
   function handleFinalSubmit(e: React.FormEvent) {
     e.preventDefault();
     setLocalErr("");
+    const currentUser = q.data;
+    if (!currentUser) {
+      setLocalErr(tr("admin.users.profilIndisponible"));
+      return;
+    }
 
-    const fd = new FormData();
-    fd.append("prenom", prenom.trim());
-    fd.append("nom", nom.trim());
-    fd.append("email", email.trim().toLowerCase());
-    fd.append("fonction", fonction.trim());
-    fd.append("numero_de_telephone", telephone.trim());
-    fd.append("statut", statut);
-    if (sexe) fd.append("sexe", sexe);
-    if (dateNaissance) fd.append("date_de_naissance", dateNaissance);
-    if (superieur) fd.append("superieur", superieur);
-    fd.append("site", site);
-    fd.append("departement", departement);
-    if (competences.trim()) fd.append("competences", competences.trim());
-    if (bio.trim()) fd.append("bio", bio.trim());
-    if (photoFile) fd.append("photo_profil", photoFile);
+    const payload: UserEditInput = {
+      prenom: prenom.trim(),
+      nom: nom.trim(),
+      email: email.trim().toLowerCase(),
+      sexe,
+      nationalite: nationalite.trim(),
+      numero_de_telephone: telephone.trim(),
+      taille_vetement: tailleVetement,
+      fonction: fonction.trim(),
+      date_embauche: dateEmbauche || null,
+      type_contrat: typeContrat,
+      date_fin_contrat: dateFinContrat || null,
+      statut,
+      superieur: superieur || null,
+      site: site || null,
+      departement: departement || null,
+      formation_diplomes: formationDiplomes.trim(),
+      langues_parlees: languesParlees.trim(),
+      competences: competences.trim(),
+      bio: bio.trim(),
+    };
+    if ("date_de_naissance" in currentUser) payload.date_de_naissance = dateNaissance || null;
+    if ("statut_matrimonial" in currentUser) payload.statut_matrimonial = statutMatrimonial;
+    if ("nombre_enfants" in currentUser) payload.nombre_enfants = nombreEnfants ? Number(nombreEnfants) : 0;
+    if ("groupe_sanguin" in currentUser) payload.groupe_sanguin = groupeSanguin;
+    if ("allergies_conditions" in currentUser) payload.allergies_conditions = allergiesConditions.trim();
+    if ("contact_urgence_nom" in currentUser) payload.contact_urgence_nom = contactUrgenceNom.trim();
+    if ("contact_urgence_relation" in currentUser) payload.contact_urgence_relation = contactUrgenceRelation.trim();
+    if ("contact_urgence_telephone" in currentUser) payload.contact_urgence_telephone = contactUrgenceTelephone.trim();
+    if ("adresse_complete" in currentUser) payload.adresse_complete = adresseComplete.trim();
+    if ("numero_cnps" in currentUser) payload.numero_cnps = numeroCnps.trim() || null;
 
-    onSubmit(fd);
+    if (photoFile) {
+      const fd = new FormData();
+      Object.entries(payload).forEach(([key, value]) => {
+        if (value !== undefined) fd.append(key, value == null ? "" : String(value));
+      });
+      fd.append("photo_profil", photoFile);
+      onSubmit(fd);
+    } else {
+      onSubmit(payload);
+    }
   }
 
   return (
     <QueryBoundary query={q}>
-      {() => (
+      {(user) => (
         <div className="space-y-4">
           {/* Step Indicator */}
           <div className="w-full pb-2">
@@ -932,14 +1204,20 @@ function EditPanel({
               <span className={step === 1 ? "font-semibold text-ink" : "text-emerald-700 font-medium"}>
                 {tr("admin.users.n1IdentiteCoordonnees")}
               </span>
-              <span className={step === 2 ? "font-semibold text-ink" : "text-soft"}>
-                {tr("admin.users.n2PosteHierarchieProfil")}
+              <span className={step === 2 ? "font-semibold text-ink" : step > 2 ? "text-emerald-700 font-medium" : "text-soft"}>
+                {tr("admin.users.n2InfosPersonnelles")}
+              </span>
+              <span className={step === 3 ? "font-semibold text-ink" : step > 3 ? "text-emerald-700 font-medium" : "text-soft"}>
+                {tr("admin.users.n3PosteOrganisation")}
+              </span>
+              <span className={step === 4 ? "font-semibold text-ink" : "text-soft"}>
+                {tr("admin.users.n4ProfilRoles")}
               </span>
             </div>
             <div className="h-1.5 w-full bg-line rounded-full overflow-hidden">
               <div
                 className="h-full bg-accent transition-all duration-300"
-                style={{ width: step === 1 ? "50%" : "100%" }}
+                style={{ width: `${step * 25}%` }}
               />
             </div>
           </div>
@@ -974,24 +1252,110 @@ function EditPanel({
                     <option value="A">{tr("admin.users.autre")}</option>
                   </select>
                 </div>
-                <div>
-                  <label htmlFor="edit_date_naissance" className={labelCls}>{tr("admin.users.dateNaissance")}</label>
-                  <input id="edit_date_naissance" type="date" value={dateNaissance} onChange={(e) => setDateNaissance(e.target.value)} className="field" />
-                </div>
+                {"date_de_naissance" in user && (
+                  <div>
+                    <label htmlFor="edit_date_naissance" className={labelCls}>{tr("admin.users.dateNaissance")}</label>
+                    <input id="edit_date_naissance" type="date" value={dateNaissance} onChange={(e) => setDateNaissance(e.target.value)} className="field" />
+                  </div>
+                )}
               </div>
 
-              <div>
-                <label htmlFor="edit_telephone" className={labelCls}>{tr("admin.users.telephone")}</label>
-                <input id="edit_telephone" type="tel" value={telephone} onChange={(e) => setTelephone(e.target.value)} className="field" />
+              <div className="grid gap-3.5 sm:grid-cols-2">
+                <div>
+                  <label htmlFor="edit_telephone" className={labelCls}>{tr("admin.users.telephone")}</label>
+                  <input id="edit_telephone" type="tel" value={telephone} onChange={(e) => setTelephone(e.target.value)} className="field" />
+                </div>
+                <SearchableSelect
+                  id="edit_nationalite"
+                  label={tr("admin.users.nationalite")}
+                  options={nationalityOptions}
+                  value={nationalite}
+                  onChange={setNationalite}
+                  placeholder={tr("admin.users.selectionnerNationalite")}
+                  searchPlaceholder={tr("admin.users.rechercherNationalite")}
+                  clearable
+                />
               </div>
 
               <div className="flex justify-end gap-2 pt-2 border-t border-line">
                 <button type="button" className="btn-ghost !w-auto" onClick={onCancel}>{tr("admin.users.annuler")}</button>
-                <button key="btn-edit-step-1" type="button" onClick={handleNext} className="btn !w-auto">{tr("admin.users.continuerVersProfil")}</button>
+                <button key="btn-edit-step-1" type="button" onClick={handleNext} className="btn !w-auto">{tr("admin.users.continuerVersInfosPersonnelles")}</button>
               </div>
             </form>
-          ) : (
-            <form key="edit-user-form-2" onSubmit={handleFinalSubmit} noValidate className="flex flex-col gap-3.5">
+          ) : step === 2 ? (
+            <form key="edit-user-form-2" onSubmit={handleNextToStep3} noValidate className="flex flex-col gap-3.5">
+              <div className="grid gap-3.5 sm:grid-cols-2">
+                {"statut_matrimonial" in user && <div>
+                  <label htmlFor="edit_statut_matrimonial" className={labelCls}>{tr("admin.users.statutMatrimonial")}</label>
+                  <select id="edit_statut_matrimonial" value={statutMatrimonial} onChange={(e) => setStatutMatrimonial(e.target.value as UserStatutMatrimonial)} className="field">
+                    <option value="non_renseigne">{tr("admin.users.nonRenseigne")}</option>
+                    <option value="celibataire">{tr("admin.users.celibataire")}</option>
+                    <option value="marie">{tr("admin.users.marie")}</option>
+                    <option value="divorce">{tr("admin.users.divorce")}</option>
+                    <option value="veuf">{tr("admin.users.veuf")}</option>
+                    <option value="union_libre">{tr("admin.users.unionLibre")}</option>
+                  </select>
+                </div>}
+                {"nombre_enfants" in user && <div>
+                  <label htmlFor="edit_nombre_enfants" className={labelCls}>{tr("admin.users.nombreEnfants")}</label>
+                  <input id="edit_nombre_enfants" type="number" min="0" step="1" value={nombreEnfants} onChange={(e) => setNombreEnfants(e.target.value)} className="field" />
+                </div>}
+                {"groupe_sanguin" in user && <div>
+                  <label htmlFor="edit_groupe_sanguin" className={labelCls}>{tr("admin.users.groupeSanguin")}</label>
+                  <select id="edit_groupe_sanguin" value={groupeSanguin} onChange={(e) => setGroupeSanguin(e.target.value as UserGroupeSanguin)} className="field">
+                    <option value="inconnu">{tr("admin.users.inconnu")}</option>
+                    {(["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"] as const).map((group) => (
+                      <option key={group} value={group}>{group}</option>
+                    ))}
+                  </select>
+                </div>}
+                <div>
+                  <label htmlFor="edit_taille_vetement" className={labelCls}>{tr("admin.users.tailleVetement")}</label>
+                  <select id="edit_taille_vetement" value={tailleVetement} onChange={(e) => setTailleVetement(e.target.value as UserTailleVetement)} className="field">
+                    <option value="non_renseigne">{tr("admin.users.nonRenseigne")}</option>
+                    {(["XS", "S", "M", "L", "XL", "XXL"] as const).map((size) => (
+                      <option key={size} value={size}>{size}</option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
+              <div className="grid gap-3.5 sm:grid-cols-2">
+                {"contact_urgence_nom" in user && <div>
+                  <label htmlFor="edit_contact_urgence_nom" className={labelCls}>{tr("admin.users.contactUrgenceNom")}</label>
+                  <input id="edit_contact_urgence_nom" value={contactUrgenceNom} onChange={(e) => setContactUrgenceNom(e.target.value)} className="field" />
+                </div>}
+                {"contact_urgence_relation" in user && <div>
+                  <label htmlFor="edit_contact_urgence_relation" className={labelCls}>{tr("admin.users.contactUrgenceLien")}</label>
+                  <input id="edit_contact_urgence_relation" value={contactUrgenceRelation} onChange={(e) => setContactUrgenceRelation(e.target.value)} className="field" />
+                </div>}
+                {"contact_urgence_telephone" in user && <div>
+                  <label htmlFor="edit_contact_urgence_telephone" className={labelCls}>{tr("admin.users.contactUrgenceTelephone")}</label>
+                  <input id="edit_contact_urgence_telephone" type="tel" value={contactUrgenceTelephone} onChange={(e) => setContactUrgenceTelephone(e.target.value)} className="field" />
+                </div>}
+                {"adresse_complete" in user && <div>
+                  <label htmlFor="edit_adresse_complete" className={labelCls}>{tr("admin.users.adresseComplete")}</label>
+                  <textarea id="edit_adresse_complete" value={adresseComplete} onChange={(e) => setAdresseComplete(e.target.value)} rows={2} className="field resize-none" />
+                </div>}
+              </div>
+
+              {"allergies_conditions" in user && (
+                <div>
+                  <label htmlFor="edit_allergies_conditions" className={labelCls}>{tr("admin.users.allergiesConditions")}</label>
+                  <textarea id="edit_allergies_conditions" value={allergiesConditions} onChange={(e) => setAllergiesConditions(e.target.value)} rows={2} className="field resize-none" />
+                </div>
+              )}
+
+              <div className="flex justify-between gap-2 pt-2 border-t border-line">
+                <button type="button" className="btn-ghost !w-auto" onClick={() => setStep(1)}>{tr("admin.users.retourIdentite")}</button>
+                <div className="flex gap-2">
+                  <button type="button" className="btn-ghost !w-auto" onClick={onCancel}>{tr("admin.users.annuler")}</button>
+                  <button type="submit" className="btn !w-auto">{tr("admin.users.continuerVersPoste")}</button>
+                </div>
+              </div>
+            </form>
+          ) : step === 3 ? (
+            <form key="edit-user-form-3" onSubmit={(e) => { e.preventDefault(); setStep(4); }} noValidate className="flex flex-col gap-3.5">
               <div className="grid gap-3.5 sm:grid-cols-2">
                 <div>
                   <label htmlFor="edit_fonction" className={labelCls}>{tr("admin.users.fonctionPoste")}</label>
@@ -1005,6 +1369,33 @@ function EditPanel({
                     <option value="conge">{tr("admin.users.conge")}</option>
                     <option value="suspendu">{tr("admin.users.suspendu")}</option>
                   </select>
+                </div>
+              </div>
+
+              <div className="grid gap-3.5 sm:grid-cols-2">
+                {"numero_cnps" in user && <div>
+                  <label htmlFor="edit_numero_cnps" className={labelCls}>{tr("admin.users.numeroCnps")}</label>
+                  <input id="edit_numero_cnps" value={numeroCnps} onChange={(e) => setNumeroCnps(e.target.value)} className="field" />
+                </div>}
+                <div>
+                  <label htmlFor="edit_type_contrat" className={labelCls}>{tr("admin.users.typeContrat")}</label>
+                  <select id="edit_type_contrat" value={typeContrat} onChange={(e) => setTypeContrat(e.target.value as UserTypeContrat)} className="field">
+                    <option value="non_renseigne">{tr("admin.users.nonRenseigne")}</option>
+                    <option value="cdi">CDI</option>
+                    <option value="cdd">CDD</option>
+                    <option value="stage">{tr("admin.users.stage")}</option>
+                    <option value="freelance">{tr("admin.users.freelance")}</option>
+                    <option value="interim">{tr("admin.users.interim")}</option>
+                    <option value="apprentissage">{tr("admin.users.apprentissage")}</option>
+                  </select>
+                </div>
+                <div>
+                  <label htmlFor="edit_date_embauche" className={labelCls}>{tr("admin.users.dateEmbauche")}</label>
+                  <input id="edit_date_embauche" type="date" value={dateEmbauche} onChange={(e) => setDateEmbauche(e.target.value)} className="field" />
+                </div>
+                <div>
+                  <label htmlFor="edit_date_fin_contrat" className={labelCls}>{tr("admin.users.dateFinContrat")}</label>
+                  <input id="edit_date_fin_contrat" type="date" value={dateFinContrat} onChange={(e) => setDateFinContrat(e.target.value)} className="field" />
                 </div>
               </div>
 
@@ -1077,6 +1468,27 @@ function EditPanel({
                 />
               </div>
 
+              <div className="flex justify-between gap-2 pt-2 border-t border-line">
+                <button type="button" className="btn-ghost !w-auto" onClick={() => setStep(2)}>{tr("admin.users.retourInfosPersonnelles")}</button>
+                <div className="flex gap-2">
+                  <button type="button" className="btn-ghost !w-auto" onClick={onCancel}>{tr("admin.users.annuler")}</button>
+                  <button type="button" className="btn !w-auto" onClick={() => setStep(4)}>{tr("admin.users.continuerVersProfil")}</button>
+                </div>
+              </div>
+            </form>
+          ) : (
+            <form key="edit-user-form-4" onSubmit={handleFinalSubmit} noValidate className="flex flex-col gap-3.5">
+              <div className="grid gap-3.5 sm:grid-cols-2">
+                <div>
+                  <label htmlFor="edit_formation_diplomes" className={labelCls}>{tr("admin.users.formationDiplomes")}</label>
+                  <textarea id="edit_formation_diplomes" value={formationDiplomes} onChange={(e) => setFormationDiplomes(e.target.value)} rows={2} className="field resize-none" />
+                </div>
+                <div>
+                  <label htmlFor="edit_langues_parlees" className={labelCls}>{tr("admin.users.languesParlees")}</label>
+                  <input id="edit_langues_parlees" value={languesParlees} onChange={(e) => setLanguesParlees(e.target.value)} className="field" placeholder={tr("admin.users.exLanguesParlees")} />
+                </div>
+              </div>
+
               <div>
                 <label htmlFor="edit_competences" className={labelCls}>{tr("admin.users.competences")}</label>
                 <textarea
@@ -1101,7 +1513,6 @@ function EditPanel({
                 />
               </div>
 
-              {/* Photo de profil */}
               <div>
                 <label className={labelCls}>{tr("admin.users.photoProfil")}</label>
                 <div className="flex items-center gap-3">
@@ -1129,7 +1540,7 @@ function EditPanel({
               </div>
 
               <div className="flex justify-between gap-2 pt-2 border-t border-line">
-                <button type="button" className="btn-ghost !w-auto" onClick={() => setStep(1)}>{tr("admin.users.retourIdentite")}</button>
+                <button type="button" className="btn-ghost !w-auto" onClick={() => setStep(3)}>{tr("admin.users.retourPoste")}</button>
                 <div className="flex gap-2">
                   <button type="button" className="btn-ghost !w-auto" onClick={onCancel}>{tr("admin.users.annuler")}</button>
                   <button type="submit" className="btn !w-auto" disabled={pending}>

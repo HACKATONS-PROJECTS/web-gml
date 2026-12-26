@@ -16,7 +16,6 @@ import {
   ShieldCheck,
   Sparkles,
 } from "lucide-react";
-import DecoArches from "@/components/DecoArches";
 import Logo from "@/components/Logo";
 import LanguageSwitcher from "@/components/LanguageSwitcher";
 import { getErrorMessage } from "@/lib/api/client";
@@ -239,8 +238,6 @@ export default function Login() {
           <LanguageSwitcher />
         </div>
 
-        <DecoArches tone="color" className="-bottom-4 -left-6 -z-10 w-[220px] opacity-40 sm:w-[320px]" />
-        <DecoArches className="-right-6 -top-4 -z-10 w-[180px] rotate-180 opacity-[0.12] sm:w-[260px]" />
         {/* Logo avec fond sombre et marges dessus et dessous assez grandes (< lg) */}
         <div className="mt-8 mb-10 sm:mt-10 sm:mb-12 flex flex-col items-center gap-2.5 lg:hidden">
           <div className="flex items-center justify-center rounded-2xl border border-accent-light/30 bg-ink px-8 py-4.5 shadow-sm">

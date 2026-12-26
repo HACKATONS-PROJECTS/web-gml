@@ -10,6 +10,11 @@ export type Mission = { id: number; title: string; info: string; team: string; s
 export type Paginated<T> = { count: number; next: string | null; previous: string | null; results: T[] };
 
 export type UserStatut = "actif" | "inactif" | "suspendu" | "conge";
+export type UserSexe = "" | "M" | "F" | "A";
+export type UserStatutMatrimonial = "celibataire" | "marie" | "divorce" | "veuf" | "union_libre" | "non_renseigne";
+export type UserGroupeSanguin = "A+" | "A-" | "B+" | "B-" | "AB+" | "AB-" | "O+" | "O-" | "inconnu";
+export type UserTailleVetement = "XS" | "S" | "M" | "L" | "XL" | "XXL" | "non_renseigne";
+export type UserTypeContrat = "cdi" | "cdd" | "stage" | "freelance" | "interim" | "apprentissage" | "non_renseigne";
 export type RoleLight = { id_role: string; designation: string };
 
 export type UserListItem = {
@@ -36,7 +41,23 @@ export type UserListItem = {
 
 export type UserDetail = UserListItem & {
   sexe: "" | "M" | "F" | "A";
-  date_de_naissance: string | null;
+  date_de_naissance?: string | null;
+  nationalite?: string;
+  statut_matrimonial?: UserStatutMatrimonial;
+  nombre_enfants?: number;
+  groupe_sanguin?: UserGroupeSanguin;
+  allergies_conditions?: string;
+  contact_urgence_nom?: string;
+  contact_urgence_relation?: string;
+  contact_urgence_telephone?: string;
+  adresse_complete?: string;
+  taille_vetement?: UserTailleVetement;
+  formation_diplomes?: string;
+  langues_parlees?: string;
+  numero_cnps?: string | null;
+  date_embauche?: string | null;
+  type_contrat?: UserTypeContrat;
+  date_fin_contrat?: string | null;
   numero_de_telephone: string;
   competences: string;
   bio: string;
@@ -64,8 +85,24 @@ export type UserCreateInput = {
   password_confirm: string;
   fonction?: string;
   numero_de_telephone?: string;
-  sexe?: '' | 'M' | 'F' | 'A';
+  sexe?: UserSexe;
   date_de_naissance?: string | null;
+  nationalite?: string;
+  statut_matrimonial?: UserStatutMatrimonial;
+  nombre_enfants?: number;
+  groupe_sanguin?: UserGroupeSanguin;
+  allergies_conditions?: string;
+  contact_urgence_nom?: string;
+  contact_urgence_relation?: string;
+  contact_urgence_telephone?: string;
+  adresse_complete?: string;
+  taille_vetement?: UserTailleVetement;
+  formation_diplomes?: string;
+  langues_parlees?: string;
+  numero_cnps?: string | null;
+  date_embauche?: string | null;
+  type_contrat?: UserTypeContrat;
+  date_fin_contrat?: string | null;
   competences?: string;
   bio?: string;
   statut?: UserStatut;
@@ -84,6 +121,22 @@ export type UserEditInput = {
   numero_de_telephone: string;
   sexe?: '' | 'M' | 'F' | 'A';
   date_de_naissance?: string | null;
+  nationalite?: string;
+  statut_matrimonial?: UserStatutMatrimonial;
+  nombre_enfants?: number;
+  groupe_sanguin?: UserGroupeSanguin;
+  allergies_conditions?: string;
+  contact_urgence_nom?: string;
+  contact_urgence_relation?: string;
+  contact_urgence_telephone?: string;
+  adresse_complete?: string;
+  taille_vetement?: UserTailleVetement;
+  formation_diplomes?: string;
+  langues_parlees?: string;
+  numero_cnps?: string | null;
+  date_embauche?: string | null;
+  type_contrat?: UserTypeContrat;
+  date_fin_contrat?: string | null;
   competences?: string;
   bio?: string;
   statut?: UserStatut;

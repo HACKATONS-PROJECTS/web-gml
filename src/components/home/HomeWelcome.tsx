@@ -3,7 +3,6 @@ import { useSyncExternalStore } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { CalendarDays, MapPinned, Newspaper } from "lucide-react";
-import DecoArches from "@/components/DecoArches";
 import { IMAGES, PHOTOS } from "@/lib/images";
 import { useEvents, useMe, useMissions, useNews } from "@/lib/queries";
 import { useTranslation } from "@/lib/i18n";
@@ -72,7 +71,14 @@ export default function HomeWelcome() {
         aria-hidden
         className="absolute inset-0 -z-10 bg-gradient-to-r from-ink/80 via-ink/45 to-transparent sm:from-ink/75 sm:via-ink/35"
       />
-      <DecoArches tone="color" className="-right-6 top-12 -z-10 hidden w-[320px] rotate-180 opacity-60 lg:block xl:w-[400px]" />
+      <Image
+        src="/images/drone-2.png"
+        alt=""
+        aria-hidden
+        width={512}
+        height={512}
+        className="absolute -right-6 top-12 -z-10 hidden h-auto w-[320px] opacity-20 lg:block xl:w-[400px]"
+      />
 
       <div className="mx-auto flex max-w-7xl flex-col gap-6 px-4 sm:px-6 lg:px-8">
         <div className="max-w-2xl space-y-1.5">
